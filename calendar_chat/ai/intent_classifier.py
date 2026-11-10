@@ -1,0 +1,31 @@
+import re
+from ..language import normalize, contains, matches, parse_dates
+from ..service import UNAVAILABLE
+
+EXPLANATIONS = ('explain', 'meaning', 'why', 'how', 'what is', 'what are',
+                'விளக்கம்', 'என்றால்', 'ஏன்', 'எப்படி', 'artham', 'vilakkam',
+                'document', 'article', 'pdf', 'ஆவணம்')
+
+
+class IntentClassifier:
+    def __init__(self, calendar):
+        self.calendar = calendar
+
+    def classify(self, message, state=None):
+        text = normalize(message)
+        found = matches(text, self.calendar.aliases)
+        dates = parse_dates(text, self.calendar.clock())
+        factual = (dates.start is not None or dates.error not in (None, 'clarify_date')
+                   or re.search(r'\d+[/-]\d+', text) or bool(found & UNAVAILABLE))
+        # A knowledge request may explain a calendar term, never date its occurrence.
+        if not factual and any(contains(text, term) for term in EXPLANATIONS):
+            return 'knowledge'
+        if found and found.issubset({'greeting', 'help'}):
+            return 'conversation'
+        if found or factual or matches(text, self.calendar.aliases) or matches(text, {'names': list(self.calendar.names)}):
+            return 'structured'
+        if state and (state.pending or state.last_query):
+            return 'structured'
+        if text in ('hello', 'hi', 'help'):
+            return 'conversation'
+        return 'unsupported'

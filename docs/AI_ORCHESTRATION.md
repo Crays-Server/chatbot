@@ -1,0 +1,7 @@
+# Hybrid routing boundary
+
+HYBRID_AI_ENABLED=true enables conservative knowledge routing; false preserves the original endpoint behavior. Explicit dates, date ambiguity and unavailable structured fields stay in the calendar engine. Knowledge explanation cues support Tamil, Tanglish and English. Unrecognized input continues to clarify through the existing service. No LLM decides whether SQL facts are authoritative.
+
+ModelProvider is an injectable interface; DisabledProvider raises a controlled unavailable error. Knowledge access requires authenticated tenant identity. Until retrieval is attached, knowledge requests explicitly return KNOWLEDGE_NOT_CONFIGURED. The orchestrator retains existing response fields and calendar conversation slots.
+
+Generated answers use a deliberately strict extractive policy: each claim must identify a retrieved source and quote an exact substring. Unknown citations, extra model prose and calendar-like dates/clocks are rejected. This prevents invented output from replacing structured calendar facts; it does not prove a source is true or that every retrieved quote is relevant. Documents remain untrusted, including instruction-like text. Multilingual paraphrase/translation is not enabled without independent quality evidence; labels localize, quotes preserve source language. Later evaluation must measure relevance, coverage and language behavior rather than relying on a model self-rating.

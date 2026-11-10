@@ -24,6 +24,7 @@ from .service import ChatService
 from .limits import ChatLimits
 from .sessions import make_sessions
 from .security import Authenticator, Identity, identity
+from .ai.orchestrator import Orchestrator
 
 STATIC = Path(__file__).parent/'static'
 LOG = logging.getLogger(__name__)
@@ -68,6 +69,7 @@ def create_app(engine=None, clock: Callable[[],date] = local_today, rate_limit_r
             app.state.chat = ChatService(Repository(active_engine),clock=clock)
             app.state.sessions = make_sessions()
             app.state.auth = Authenticator()
+            app.state.orchestrator = Orchestrator(app.state.chat)
             yield
         finally:
             if hasattr(getattr(app.state, 'sessions', None), 'close'):
@@ -107,7 +109,7 @@ def create_app(engine=None, clock: Callable[[],date] = local_today, rate_limit_r
         state = None
         try:
             with app.state.sessions.session(http_request.cookies.get('om_calendar_session'), owner=user.scope) as (token,state):
-                result = app.state.chat.answer(request.message,request.language,state)
+                result = app.state.orchestrator.answer(request.message,request.language,state,user)
                 http_response.set_cookie('om_calendar_session',token,max_age=1800,httponly=True,
                     secure=os.environ.get('APP_ENV')=='production',samesite='strict',path='/api/chat')
                 return result
