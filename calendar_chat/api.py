@@ -60,6 +60,7 @@ class ChatResponse(BaseModel):
     display: list[dict]
     diagnostics: dict
     conversation: dict = Field(default_factory=dict)
+    citations: list[dict] = Field(default_factory=list)
 
 
 def create_app(engine=None, clock: Callable[[],date] = local_today, rate_limit_requests: int | None = None) -> FastAPI:
@@ -83,6 +84,9 @@ def create_app(engine=None, clock: Callable[[],date] = local_today, rate_limit_r
                 if os.environ.get('RAG_ENABLED','false') == 'true':
                     from .rag.factory import configure_rag
                     app.state.retriever = configure_rag(app.state.documents)
+                    from .ai.model_provider import make_provider
+                    from .rag.knowledge import KnowledgeService
+                    app.state.orchestrator.knowledge = KnowledgeService(app.state.retriever,make_provider())
             yield
         finally:
             retriever = getattr(app.state,'retriever',None)
@@ -90,6 +94,9 @@ def create_app(engine=None, clock: Callable[[],date] = local_today, rate_limit_r
                 for resource in (retriever.embeddings,retriever.vectors,retriever.reranker):
                     if hasattr(resource,'close'):
                         resource.close()
+                provider=app.state.orchestrator.knowledge.provider
+                if hasattr(provider,'close'):
+                    provider.close()
             if hasattr(getattr(app.state, 'sessions', None), 'close'):
                 app.state.sessions.close()
             if engine is None:
@@ -129,6 +136,8 @@ def create_app(engine=None, clock: Callable[[],date] = local_today, rate_limit_r
         try:
             with app.state.sessions.session(http_request.cookies.get('om_calendar_session'), owner=user.scope) as (token,state):
                 result = app.state.orchestrator.answer(request.message,request.language,state,user)
+                if result.get('diagnostics',{}).get('code') in ('MODEL_UNAVAILABLE','KNOWLEDGE_UNAVAILABLE'):
+                    http_response.status_code = 503
                 http_response.set_cookie('om_calendar_session',token,max_age=1800,httponly=True,
                     secure=os.environ.get('APP_ENV')=='production',samesite='strict',path='/api/chat')
                 return result
