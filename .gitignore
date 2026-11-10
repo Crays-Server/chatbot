@@ -3,6 +3,7 @@ __pycache__/
 .pytest_cache/
 .env
 .tmp/
+.local/
 *.db
 *.db-shm
 *.db-wal

@@ -25,6 +25,7 @@ from .limits import ChatLimits
 from .sessions import make_sessions
 from .security import Authenticator, Identity, identity
 from .ai.orchestrator import Orchestrator
+from .rag.api import router as document_router
 
 STATIC = Path(__file__).parent/'static'
 LOG = logging.getLogger(__name__)
@@ -70,6 +71,14 @@ def create_app(engine=None, clock: Callable[[],date] = local_today, rate_limit_r
             app.state.sessions = make_sessions()
             app.state.auth = Authenticator()
             app.state.orchestrator = Orchestrator(app.state.chat)
+            app.state.documents = None
+            app.state.jobs = None
+            if os.environ.get('DOCUMENTS_ENABLED','false') == 'true':
+                from .rag.document_ingestion import DocumentService
+                from .rag.storage import make_storage
+                from .rag.jobs import make_jobs
+                app.state.documents = DocumentService(active_engine,make_storage())
+                app.state.jobs = make_jobs()
             yield
         finally:
             if hasattr(getattr(app.state, 'sessions', None), 'close'):
@@ -99,6 +108,7 @@ def create_app(engine=None, clock: Callable[[],date] = local_today, rate_limit_r
 
     app.add_middleware(ChatLimits,requests=int(os.environ.get('CHAT_RATE_LIMIT','120')) if rate_limit_requests is None else rate_limit_requests)
     app.mount('/static',StaticFiles(directory=STATIC),name='static')
+    app.include_router(document_router)
 
     @app.get('/',include_in_schema=False)
     def home():
