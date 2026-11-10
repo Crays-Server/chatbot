@@ -71,13 +71,13 @@ class RedisSessionStore:
         self.client, self.ttl, self.namespace, self.lease = client, ttl_seconds, namespace, lease_seconds
 
     @contextmanager
-    def session(self, token):
+    def session(self, token, owner='anonymous'):
         if not token or not re.fullmatch(r'[A-Za-z0-9_-]{43}', token):
             token = secrets.token_urlsafe(32)
-        key = self.namespace + ':' + hashlib.sha256(token.encode()).hexdigest()
+        key = self.namespace + ':' + hashlib.sha256((owner + ':' + token).encode()).hexdigest()
         if not self.client.exists(key):
             token = secrets.token_urlsafe(32)
-            key = self.namespace + ':' + hashlib.sha256(token.encode()).hexdigest()
+            key = self.namespace + ':' + hashlib.sha256((owner + ':' + token).encode()).hexdigest()
         lock = self.client.lock(key + ':lock', timeout=self.lease, blocking_timeout=3)
         if not lock.acquire():
             raise RuntimeError('Session busy')

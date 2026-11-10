@@ -10,7 +10,7 @@ from datetime import date
 from pathlib import Path
 from typing import Callable, Literal
 
-from fastapi import FastAPI, Request, Response
+from fastapi import Depends, FastAPI, Request, Response
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -23,6 +23,7 @@ from .conversation import SessionStore, SessionCapacityError
 from .service import ChatService
 from .limits import ChatLimits
 from .sessions import make_sessions
+from .security import Authenticator, Identity, identity
 
 STATIC = Path(__file__).parent/'static'
 LOG = logging.getLogger(__name__)
@@ -66,6 +67,7 @@ def create_app(engine=None, clock: Callable[[],date] = local_today, rate_limit_r
         try:
             app.state.chat = ChatService(Repository(active_engine),clock=clock)
             app.state.sessions = make_sessions()
+            app.state.auth = Authenticator()
             yield
         finally:
             if hasattr(getattr(app.state, 'sessions', None), 'close'):
@@ -81,7 +83,7 @@ def create_app(engine=None, clock: Callable[[],date] = local_today, rate_limit_r
         try:
             response = await call_next(request)
         except Exception:
-            LOG.exception('unhandled_request path=%s method=%s', request.url.path, request.method)
+            LOG.error('unhandled_request method=%s', request.method)
             raise
         elapsed_ms = round((time.perf_counter() - started) * 1000, 2)
         response.headers.setdefault('X-Content-Type-Options', 'nosniff')
@@ -101,16 +103,16 @@ def create_app(engine=None, clock: Callable[[],date] = local_today, rate_limit_r
         return FileResponse(STATIC/'index.html',media_type='text/html; charset=utf-8')
 
     @app.post('/api/chat',response_model=ChatResponse)
-    def chat(request: ChatRequest, http_request: Request, http_response: Response):
+    def chat(request: ChatRequest, http_request: Request, http_response: Response, user: Identity = Depends(identity)):
         state = None
         try:
-            with app.state.sessions.session(http_request.cookies.get('om_calendar_session')) as (token,state):
+            with app.state.sessions.session(http_request.cookies.get('om_calendar_session'), owner=user.scope) as (token,state):
                 result = app.state.chat.answer(request.message,request.language,state)
                 http_response.set_cookie('om_calendar_session',token,max_age=1800,httponly=True,
                     secure=os.environ.get('APP_ENV')=='production',samesite='strict',path='/api/chat')
                 return result
         except Exception as error:
-            LOG.exception('Calendar query failed')
+            LOG.error('calendar_query_failed type=%s', type(error).__name__)
             language = language_for(request.message,request.language)
             response_language = state.preferred_language if state and state.preferred_language else language.response
             return UTF8JSONResponse(status_code=503,content=dict(
