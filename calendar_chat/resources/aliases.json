@@ -43,7 +43,7 @@
     "11": ["kumbam", "கும்பம்", "aquarius"],
     "12": ["meenam", "meena", "மீனம்", "pisces"]
   },
-  "tanglish_markers": ["inniku", "innikku", "innikki", "iniku", "innaiku", "indru", "naalaiku", "naliku", "naalai", "enna", "ennanga", "eppo", "sollu", "sollunga", "indha", "intha", "maasam", "viratham", "vratham", "nalla", "neram", "natchathiram", "palan", "vanakkam", "irukka", "netru"],
+  "tanglish_markers": ["inniku", "innikku", "innikki", "iniku", "innaiku", "indru", "naalaiku", "naliku", "naalai", "enna", "ennanga", "eppo", "epo", "sollu", "sollunga", "indha", "intha", "maasam", "viratham", "vratham", "nalla", "neram", "natchathiram", "palan", "vanakkam", "irukka", "netru"],
   "english_markers": ["what", "which", "when", "is", "are", "the", "today", "tomorrow", "yesterday", "festival", "auspicious", "fasting", "month", "show", "tell", "please", "on"],
   "question_words": {"what": ["enna", "ennanga", "என்ன"], "when": ["eppo", "எப்போது"]},
   "verified_alias_notes": {"rasi.4": "Kadagam variants explicitly supplied in the user's multilingual bug report; exact phrase matching only."},

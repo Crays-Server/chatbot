@@ -3,6 +3,7 @@ from dataclasses import dataclass, field
 from datetime import date, timedelta
 
 from ..language import ALIASES, DateResult, contains, matches, normalize, parse_dates
+from ..tithi_search import named_tithis
 
 
 class ResolutionError(ValueError):
@@ -18,6 +19,9 @@ class ResolvedRequest:
     action: str | None = None
     date_source: str = 'none'
     source_ids: list[int] = field(default_factory=list)
+    tithi: str | None = None
+    occurrence_dates: list[date] = field(default_factory=list)
+    no_occurrence: bool = False
 
 
 class ContextResolver:
@@ -73,6 +77,23 @@ class ContextResolver:
         if rasi is None and pending and pending.intent==value.intent:
             rasi=pending.rasi
         plan=ResolvedRequest(value.intent,dates,festival,rasi)
+        if value.entities.tithi:
+            targets=named_tithis(self.calendar,text)
+            if value.intent!='thithi' or len(targets)!=1 or named_tithis(self.calendar,value.entities.tithi)!=targets:
+                raise ResolutionError('Unverified or conflicting Tithi')
+            target=next(iter(targets))
+            start=dates.start or max(self.calendar.clock(),self.calendar.repo.start)
+            end=dates.end if dates.start else self.calendar.repo.end
+            if start<self.calendar.repo.start or end>self.calendar.repo.end or start>end:
+                raise ResolutionError('Tithi search outside source coverage')
+            rows=self.calendar.repo.next_tithi(target,start,end)
+            plan.tithi=target
+            plan.occurrence_dates=sorted({row['date'] for row in rows})
+            plan.source_ids=[row['source_cell_id'] for row in rows]
+            plan.dates=DateResult(rows[0]['date'],rows[0]['date']) if rows else DateResult(start,end)
+            plan.date_source='tithi_repository'
+            plan.no_occurrence=not rows
+            return plan
         if value.entities.nakshatra:
             raise ResolutionError('Named Nakshatra filtering requires a verified search service')
         if value.intent in ('weekday','days_remaining','festival_information'):

@@ -17,6 +17,7 @@ class Entities(BaseModel):
     festival: str | None = Field(default=None,max_length=200)
     rasi: str | None = Field(default=None,max_length=80)
     nakshatra: str | None = Field(default=None,max_length=100)
+    tithi: str | None = Field(default=None,max_length=80)
     personal: bool = False
 
 

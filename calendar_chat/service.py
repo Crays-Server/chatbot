@@ -202,6 +202,9 @@ class ChatService:
         if len(found)!=1:
             return finish('clarify_intent','clarification')
         intent = result['intent'] = next(iter(found))
+        if resolved is not None and resolved.no_occurrence:
+            result['data']={'start':str(resolved.dates.start),'end':str(resolved.dates.end),'records':[]}
+            return finish('no_results','no_results')
         if language.clarification and not inherited_language:
             return finish('clarify_language','clarification')
         if intent == 'greeting':
@@ -271,9 +274,16 @@ class ChatService:
                 rows = self.repo.rows('rasi_palan',day['id'],rasi_id=int(next(iter(rasis))))
             result['data'] = {'day':day,'records':rows}
             if intent in EVENT_KINDS or intent=='panchangam':
+                if resolved is not None and resolved.tithi:
+                    rows=[row for row in rows if row['value']==resolved.tithi]
+                    result['data']['records']=rows
+                    result['data']['occurrence_dates']=[str(day) for day in resolved.occurrence_dates]
                 next_date,following = self.repo.following_events(day)
                 result['data']['timing_context'] = timing_context(rows,following,next_date)
         self.render(result)
+        if resolved is not None and resolved.occurrence_dates:
+            labels={'en':'Source-recorded Tithi dates','ta':'மூலத்தில் பதிவான திதி தேதிகள்','tanglish':'Moolathil padhivaana thithi thethigal'}
+            result['answer']+='\n'+labels[lang]+': '+', '.join(str(day) for day in resolved.occurrence_dates)
         return finish()
 
     def render(self, result: dict) -> None:

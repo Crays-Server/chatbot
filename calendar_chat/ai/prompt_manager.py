@@ -17,6 +17,7 @@ def understanding_prompt(query,state,language):
          'You have no tools and cannot execute SQL. Do not answer the question. '
          'A festival can be a DATE MODIFIER for rasi_palan, thithi, nakshatra or another action. '
          'Separate calendar facts from knowledge explanations. Festival significance is knowledge. '
+         'Source-recorded named Tithi occurrence searches use thithi with entities.tithi (for example AMAVASYA or PURNIMA), not astronomical calculations. '
          'Extract names as written; never infer a personal Rasi or profile. '
          'Extract date references, never calculate or invent occurrence dates; resolved_date must be null. '
          'An explicit current date overrides context. A new festival is independent of the previous festival date. '

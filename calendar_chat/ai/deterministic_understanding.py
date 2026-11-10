@@ -7,6 +7,7 @@ from ..language import ALIASES, contains, matches, parse_dates
 from ..followups import followup_action
 from .query_normalizer import normalize_query
 from .schemas import Understanding
+from ..tithi_search import named_tithis
 
 
 def composite_request(calendar,message,state,language):
@@ -14,6 +15,12 @@ def composite_request(calendar,message,state,language):
     if any(contains(text,p) for p in ('explain','meaning','significance','why','விளக்கம்','முக்கியத்துவம்','artham','vilakkam')):
         return None
     actions=matches(text,calendar.aliases)-{'festival','important_days','greeting','calendar_by_date'}
+    tithis=named_tithis(calendar,text)
+    if tithis and ('next' in matches(text,ALIASES['dates']) or any(contains(text,p) for p in ('when','eppo','epo','எப்போது'))):
+        if len(tithis)==1 and not (matches(text,calendar.aliases)-{'thithi','calendar_by_date'}):
+            return Understanding(intent='thithi',entities={'tithi':next(iter(tithis))},
+                date_reference={'upcoming':True},language=language,confidence=1.)
+        return None
     entities={item for phrase,item in calendar.names.items() if contains(text,phrase)}
     reference=any(contains(text,p) for p in ('that day','that date','அன்று','அந்த நாள்','andha naal','aniku'))
     next_year=any(contains(text,p) for p in ('next year','அடுத்த ஆண்டு','adutha varusham'))

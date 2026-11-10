@@ -216,6 +216,13 @@ def test_postgresql_failed_import_rolls_back_and_retries(pg, monkeypatch):
             connection.exec_driver_sql(f'DROP SCHEMA {schema} CASCADE')
 
 
+def test_postgresql_source_backed_tithi_occurrence(pg):
+    engine, _, _ = pg
+    rows=Repository(engine).next_tithi('AMAVASYA',date(2026,11,10),date(2027,12,31))
+    assert {row['date'] for row in rows}=={date(2026,12,8),date(2026,12,9)}
+    assert all(row['source_cell_id'] and row['value']=='AMAVASYA' for row in rows)
+
+
 def test_postgresql_private_document_lifecycle_and_retrieval(pg, tmp_path):
     from calendar_chat.rag.document_ingestion import DocumentService
     from calendar_chat.rag.storage import LocalStorage

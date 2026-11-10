@@ -58,6 +58,39 @@ class Repository:
         with self.engine.connect() as c:
             return [dict(r) for r in c.execute(query.order_by(d.c.date,f.c.id).limit(51)).mappings()]
 
+    def next_tithi(self,value: str,start: date,end: date) -> list[dict]:
+        """Nearest contiguous source-recorded dates; never calculate moon phases."""
+        from collections import Counter
+        from datetime import timedelta
+        p,d,r=T['panchangam_events'],T['calendar_days'],T['source_cells']
+        headers=('THITHI -1','THITHI - 2','THITHI - 3')
+        if any(header not in self.source_columns for header in headers):
+            raise SourceReconciliationError('Tithi source mapping missing')
+        coordinates=[sa.literal(self.source_columns[h])+sa.cast(d.c.source_row,sa.String) for h in headers]
+        with self.engine.connect() as c:
+            source=list(c.execute(sa.select(d.c.id,d.c.date,r.c.id.label('cell_id'),r.c.raw_value).outerjoin(r,
+                sa.and_(r.c.batch_id==d.c.batch_id,r.c.worksheet=='FINAL DATA',r.c.coordinate.in_(coordinates),r.c.header.in_(headers))).where(
+                    d.c.batch_id==self.batch_id,d.c.date.between(start,end))).mappings())
+            rows=[dict(row) for row in c.execute(sa.select(p,d.c.date).join(d,p.c.day_id==d.c.id).where(
+                d.c.batch_id==self.batch_id,d.c.date.between(start,end),p.c.kind=='TITHI',p.c.value==value).order_by(d.c.date,p.c.sequence)).mappings()]
+        if len(source)!=3*((end-start).days+1) or any(row['cell_id'] is None for row in source):
+            raise SourceReconciliationError('Tithi source dates missing')
+        expected=Counter((row['id'],row['cell_id'],row['raw_value'].strip()) for row in source
+                         if isinstance(row['raw_value'],str) and row['raw_value'].strip()==value)
+        actual=Counter((row['day_id'],row['source_cell_id'],row['value']) for row in rows)
+        if expected!=actual:
+            raise SourceReconciliationError('Tithi results do not match source cells')
+        if not rows:
+            return []
+        last=rows[0]['date']
+        selected=[]
+        for row in rows:
+            if row['date']>last+timedelta(days=1):
+                break
+            selected.append(row)
+            last=row['date']
+        return selected
+
     def verify_festival_results(self, start: date, end: date, kind: str, term: str | None, exact: bool, rows: list[dict]) -> dict:
         """Reconcile the requested source window before asserting absence or occurrences."""
         from collections import Counter
