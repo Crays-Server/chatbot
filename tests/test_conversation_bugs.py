@@ -154,6 +154,41 @@ def test_b_festival_filter_year_and_upcoming(service,query,expected):
     assert '2025-01-01' not in result['answer']
 
 
+@pytest.mark.parametrize('prior',['today thithi','today calendar','When is Diwali in 2026?'])
+@pytest.mark.parametrize('query,language',[
+    ('when next diwali','en'),
+    ('அடுத்த தீபாவளி எப்போது?','ta'),
+    ('adutha deepavali eppo','tanglish'),
+])
+@pytest.mark.parametrize('today,expected',[
+    (date(2026,10,23),date(2026,11,8)),
+    (date(2026,11,10),date(2027,10,28)),
+])
+def test_next_named_festival_does_not_inherit_previous_date(service,prior,query,language,today,expected):
+    chat=ChatService(service.repo,clock=lambda:today)
+    state=ConversationState()
+    chat.answer(prior,requested_language=language,state=state)
+    reply=chat.answer(query,state=state)
+    assert reply['status']=='ok'
+    assert reply['intent']=='festival'
+    assert reply['response_language']==language
+    assert [row['date'] for row in reply['data']['records']]==[expected]
+    assert all(row['label']=='DIWALI' and row['source_cell_id'] for row in reply['data']['records'])
+    assert state.last_query.dates.mode=='upcoming'
+
+
+def test_next_diwali_http_cookie_followup(service):
+    with TestClient(create_app(engine=service.repo.engine,clock=lambda:date(2026,11,10),rate_limit_requests=0)) as client:
+        first=client.post('/api/chat',json={'message':'today thithi','language':'ta'})
+        assert first.status_code==200
+        response=client.post('/api/chat',json={'message':'when next diwali','language':'auto'})
+        assert response.status_code==200
+        reply=response.json()
+        assert reply['status']=='ok'
+        assert reply['response_language']=='ta'
+        assert [row['date'] for row in reply['data']['records']]==['2027-10-28']
+
+
 def test_c_tithi_source_clocks_and_date_boundary(service):
     result = service.answer('Inniku enna thithi?')
     first,second = result['data']['records']

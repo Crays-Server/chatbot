@@ -123,6 +123,7 @@ class ChatService:
         if name:
             found.add(name[2])
         dates = parse_dates(text,self.clock())
+        is_next = 'next' in matches(text,ALIASES['dates'])
         # Date words are slots, not competing calendar intents.
         if len(found)>1:
             found.discard('greeting')
@@ -136,12 +137,12 @@ class ChatService:
             found = {pending.intent}
             if not rasis and pending.rasi:
                 rasis = {pending.rasi}
-            if dates.error=='clarify_date' and pending.dates.start and not unsupported_range:
+            if dates.error=='clarify_date' and pending.dates.start and not unsupported_range and not is_next:
                 dates = pending.dates
             if name is None:
                 name = pending.festival
             timing_filters = dict(pending.timing_filters)
-        elif found and len(found)==1 and not state.pending and state.last_query and dates.error=='clarify_date':
+        elif found and len(found)==1 and not state.pending and state.last_query and dates.error=='clarify_date' and not is_next:
             # A deliberate new intent can reuse an already-resolved date, but
             # never the previous intent's Rasi/festival slots.
             dates = state.last_query.dates
@@ -169,7 +170,6 @@ class ChatService:
         is_search = intent in ('festival','important_days')
         if is_search and name is None and self.residual(text,intent):
             return finish('clarify_intent','clarification')
-        is_next = 'next' in matches(text,ALIASES['dates'])
         if is_next and (not is_search or dates.start):
             return finish('ambiguous_date','clarification')
         named_upcoming = bool(name and (dates.start is None or dates.mode=='upcoming'))
