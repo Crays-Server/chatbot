@@ -2,6 +2,8 @@
 
 The project remains one modular FastAPI application plus a separately runnable ingestion worker. Calendar facts always use the existing deterministic engine and imported SQL records. Knowledge features are optional and require authenticated tenant identity; model selection never replaces calendar authority.
 
+An optional [semantic understanding layer](SEMANTIC_UNDERSTANDING.md) now separates the requested action from festival/date/Rasi entities. Its configured vLLM output is Pydantic-validated and converted to a repository-backed execution plan; model date candidates are ignored. Last-answer context stores the actual returned date rather than a search-window boundary. The local app currently uses the labelled deterministic fallback because no real model endpoint has been configured.
+
 ```mermaid
 flowchart TD
     UI[Existing multilingual browser UI] --> API[FastAPI validation and security headers]

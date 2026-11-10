@@ -6,6 +6,7 @@ import threading
 import time
 from contextlib import contextmanager
 from dataclasses import dataclass, field
+from datetime import date
 
 from .language import DateResult
 
@@ -22,12 +23,21 @@ class PendingQuery:
 
 
 @dataclass
+class LastAnswer:
+    date: date
+    answer_type: str
+    festival: tuple[str, bool, str] | None = None
+    source_ids: list[int] = field(default_factory=list)
+
+
+@dataclass
 class ConversationState:
     pending: PendingQuery | None = None
     preferred_language: str | None = None
     detected_language: str | None = None
     last_query: PendingQuery | None = None
     knowledge_query: str | None = None
+    last_answer: LastAnswer | None = None
 
     def summary(self):
         return {'preferred_language':self.preferred_language,'detected_language':self.detected_language,

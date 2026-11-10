@@ -10,7 +10,7 @@ from typing import Protocol
 
 from pydantic import BaseModel, ConfigDict, Field
 from datetime import date
-from .conversation import ConversationState, PendingQuery, SessionStore
+from .conversation import ConversationState, PendingQuery, LastAnswer, SessionStore
 from .language import DateResult
 
 
@@ -37,6 +37,14 @@ class Query(BaseModel):
     timing_filters: dict[str, str]
 
 
+class Answer(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    date: date
+    answer_type: str = Field(max_length=64)
+    festival: tuple[str, bool, str] | None = None
+    source_ids: list[int] = Field(default_factory=list,max_length=50)
+
+
 class Payload(BaseModel):
     model_config = ConfigDict(extra='forbid')
     version: int = 1
@@ -45,6 +53,7 @@ class Payload(BaseModel):
     pending: Query | None = None
     last_query: Query | None = None
     knowledge_query: str | None = Field(default=None,max_length=1000)
+    last_answer: Answer | None = None
 
 
 def encode(state):
@@ -64,7 +73,8 @@ def decode(raw):
         data['dates'] = DateResult(**data['dates'])
         return PendingQuery(**data)
     return ConversationState(query(value.pending), value.preferred_language,
-                             value.detected_language, query(value.last_query), value.knowledge_query)
+                             value.detected_language, query(value.last_query), value.knowledge_query,
+                             LastAnswer(**value.last_answer.model_dump()) if value.last_answer else None)
 
 
 class RedisSessionStore:

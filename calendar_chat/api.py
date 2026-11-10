@@ -77,6 +77,9 @@ def create_app(engine=None, clock: Callable[[],date] = local_today, rate_limit_r
             app.state.auth = Authenticator()
             app.state.browser_auth = browser_auth_config(app.state.auth)
             app.state.orchestrator = Orchestrator(app.state.chat)
+            if os.environ.get('UNDERSTANDING_ENABLED','false')=='true':
+                from .ai.entity_extractor import make_understanding
+                app.state.orchestrator.understanding=make_understanding()
             app.state.documents = None
             app.state.jobs = None
             app.state.retriever = None
@@ -94,6 +97,9 @@ def create_app(engine=None, clock: Callable[[],date] = local_today, rate_limit_r
                     app.state.orchestrator.knowledge = KnowledgeService(app.state.retriever,make_provider())
             yield
         finally:
+            understanding=getattr(getattr(app.state,'orchestrator',None),'understanding',None)
+            if understanding:
+                understanding.close()
             retriever = getattr(app.state,'retriever',None)
             if retriever:
                 for resource in (retriever.embeddings,retriever.vectors,retriever.reranker):

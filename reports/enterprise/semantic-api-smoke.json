@@ -1,0 +1,9 @@
+{
+  "url": "http://127.0.0.1:8000",
+  "critical_query": "passed",
+  "rasi_followup": "passed",
+  "weekday_followup": "Thursday, 2027-10-28.",
+  "days_remaining": 352,
+  "mode": "deterministic_composition",
+  "real_llm_calls": false
+}

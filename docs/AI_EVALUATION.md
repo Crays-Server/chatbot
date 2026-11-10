@@ -1,5 +1,7 @@
 # Evaluation and measured scope
 
+The [semantic understanding tests and limits](SEMANTIC_UNDERSTANDING.md) cover structured action/entity extraction and deterministic reference resolution separately from document evidence selection. Provider fixtures are not real-model calls; production semantic quality remains unvalidated until an actual endpoint is configured and evaluated.
+
 Run `python -m calendar_chat.evaluation.run` for reproducible fixture metrics. Expected routing/source identity and exact quotations are independently specified; no LLM self-evaluation is used. The report separates classification accuracy, precision@k, recall@k, quote support, citation correctness, unsupported-output rejection, localized label correctness and original-language preservation. Empty answers do not count as grounded successes. Source truth, quote relevance and editorial translation quality require separate review.
 
 The local fixture pipeline uses development-hash, development-lexical and development-extractive components. Its successful plumbing results are not BGE/Qwen benchmarks. English/Tamil/Tanglish fixture queries include matching lexical terms; they do not establish cross-language semantic retrieval or robust Tanglish understanding. The report explicitly marks real model quality and GPU capacity pending. Use `python scripts/benchmark_model.py` after setting the actual vLLM environment to collect bounded three-language endpoint samples, usage and grounding checks. That small sample still does not certify production quality or sustained inference capacity.

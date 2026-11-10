@@ -4,6 +4,8 @@ The existing calendar engine now has an optional private-document hybrid layer: 
 
 See [current architecture](docs/ENTERPRISE_ARCHITECTURE.md), [implementation status and evidence](reports/enterprise/IMPLEMENTATION_STATUS.md), [deployment and budget assumptions](docs/AWS_DEPLOYMENT.md), and [PostgreSQL validation](docs/POSTGRESQL_MIGRATION.md). Live Qwen/BGE quality, hosted identity acceptance and AWS deployment remain pending; local fixture models do not establish production AI quality.
 
+The [semantic understanding layer](docs/SEMANTIC_UNDERSTANDING.md) separates primary actions from festival/date/Rasi entities and resolves answer references through SQL/Python. A real configured endpoint is required for LLM understanding; local deterministic composition is explicitly labelled and supports only unambiguous known actions.
+
 Run the complete local infrastructure regression suite with `.\.venv\Scripts\python.exe scripts/test_enterprise.py` after installing `requirements-qa.txt` and `requirements-aws.txt`. Docker must be available. All test services are disposable and loopback-only. The original workbook and existing SQLite binary are retained unchanged.
 
 The [1,000-case quality suite](docs/QUALITY_SUITE.md) runs against the actual local API with independent source fixtures. See [final results](reports/quality1000/enterprise-final-20261110.md). Run it repeatedly with `.\.venv\Scripts\python.exe -m qa_suite.run`; it chooses a unique report label automatically.

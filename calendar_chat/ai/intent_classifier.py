@@ -1,6 +1,7 @@
 import re
 from ..language import ALIASES, normalize, contains, matches, parse_dates
 from ..service import UNAVAILABLE
+from ..followups import followup_action
 
 EXPLANATIONS = ('explain', 'meaning', 'why', 'how', 'what is', 'what are',
                 'விளக்கம்', 'என்றால்', 'ஏன்', 'எப்படி', 'artham', 'vilakkam',
@@ -23,6 +24,8 @@ class IntentClassifier:
                    or (when and (festival or bool(found))))
         if text in ALIASES.get('reset_phrases',[]):
             return 'conversation'
+        if followup_action(text):
+            return 'structured'
         # A knowledge request may explain a calendar term, never date its occurrence.
         if not factual and any(contains(text, term) for term in EXPLANATIONS):
             return 'knowledge'

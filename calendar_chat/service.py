@@ -7,7 +7,8 @@ from datetime import date
 from typing import Callable
 
 from .language import ALIASES, DateResult, contains, language_for, local_today, matches, normalize, parse_dates
-from .conversation import ConversationState, PendingQuery
+from .conversation import ConversationState, PendingQuery, LastAnswer
+from .followups import followup_action, weekday_answer, remaining_answer
 from .event_time import timing_context
 from .repository import Repository
 from .translation import Terminology
@@ -60,7 +61,7 @@ class ChatService:
             remaining = re.sub(rf'(?<![\w\u0B80-\u0BFF]){re.escape(normalize(phrase))}(?![\w\u0B80-\u0BFF])',' ',remaining)
         return ' '.join(remaining.split())
 
-    def answer(self, message: str, requested_language: str = 'auto', state: ConversationState | None = None) -> dict:
+    def answer(self, message: str, requested_language: str = 'auto', state: ConversationState | None = None, resolved=None) -> dict:
         state = state if state is not None else ConversationState()
         language = language_for(message,requested_language)
         inherited_language = state.preferred_language and not language.explicit
@@ -71,6 +72,7 @@ class ChatService:
         rasis,dates,name = set(),DateResult(),None
         timing_filters = {}
         completed_dates = None
+        answer_type = None
         result = dict(answer='',status='ok',intent=None,detected_language=language.detected,response_language=lang,
             original_query=message,normalized_query=text,data={},display=[],diagnostics={'untranslated_values':[], 'dictionary_version':self.terms.data['version']})
         label = lambda key,**slots:self.terms.label(key,lang,**slots)
@@ -94,6 +96,15 @@ class ChatService:
                         dates if dates.error is None else DateResult(),name,missing,input_language,timing_filters)
             else:
                 state.pending = None
+                if result['status']=='ok' and completed_dates:
+                    returned = ({result['data']['day']['date']} if 'day' in result['data'] else
+                                {row['date'] for row in result['data'].get('records',[]) if 'date' in row})
+                    sources = [row['source_cell_id'] for row in result['data'].get('records',[]) if row.get('source_cell_id')]
+                    if not sources and state.last_answer and returned=={state.last_answer.date}:
+                        sources = state.last_answer.source_ids
+                    state.last_answer = LastAnswer(next(iter(returned)),answer_type or intent,name,sources[:50]) if len(returned)==1 else None
+                else:
+                    state.last_answer = None
                 if result['intent'] in ('help','greeting','reset'):
                     state.last_query = None
                 elif completed_dates and result['status'] in ('ok','no_results'):
@@ -106,6 +117,7 @@ class ChatService:
 
         if text in ALIASES.get('reset_phrases',[]):
             state.pending = state.last_query = None
+            state.last_answer = None
             state.preferred_language = None
             result['intent'] = 'reset'
             return finish('reset_done')
@@ -124,6 +136,11 @@ class ChatService:
             found.add(name[2])
         dates = parse_dates(text,self.clock())
         is_next = 'next' in matches(text,ALIASES['dates'])
+        if resolved is not None:
+            found = {resolved.intent}
+            dates,name = resolved.dates,resolved.festival
+            rasis = {resolved.rasi} if resolved.rasi else set()
+            is_next = False
         # Date words are slots, not competing calendar intents.
         if len(found)>1:
             found.discard('greeting')
@@ -131,18 +148,52 @@ class ChatService:
         if 'panchangam' in found and found.issubset({'panchangam','thithi','nakshatra','yogam'}):
             found = {'panchangam'}
         unsupported_range = any(contains(text,p) for p in ALIASES.get('unsupported_ranges',[]))
+        action = resolved.action if resolved is not None else followup_action(text)
+        if action and (name is None or resolved is not None) and not rasis and found.issubset({'calendar_by_date'}):
+            intent = result['intent'] = 'calendar_by_date'
+            answer_type = action
+            if is_next:
+                return finish('ambiguous_date','clarification')
+            if dates.error not in (None,'clarify_date'):
+                return finish(dates.error,'clarification')
+            if dates.start and (dates.mode!='day' or dates.start!=dates.end):
+                return finish('clarify_date','clarification')
+            previous = state.last_answer
+            target = dates.start or (previous.date if previous else None)
+            if target is None:
+                return finish('clarify_date','clarification')
+            day = self.repo.day(target)
+            if day is None:
+                return finish('out_of_range','out_of_range',start=str(self.repo.start),end=str(self.repo.end))
+            name = resolved.festival if resolved is not None else (previous.festival if previous and previous.date==target else None)
+            completed_dates = DateResult(target,target)
+            result['data'] = {'day':day,'records':[]}
+            result['diagnostics']['date_reference'] = 'explicit' if dates.start else 'last_answer'
+            if action=='weekday':
+                result['answer'] = weekday_answer(target,lang)
+            elif action=='remaining':
+                result['data']['days_remaining'] = (target-self.clock()).days
+                result['answer'] = remaining_answer(target,self.clock(),lang)
+            else:
+                self.render(result)
+                if name:
+                    result['data']['festival'] = name[0]
+                    result['answer'] += '\n'+self.terms.value(name[2],name[0],lang)['text']
+            return finish()
         pending = state.pending or state.last_query
+        independent = any(contains(text,phrase) for phrase in ('what is','which','when','எப்போது','என்ன திதி','eppo'))
+        broad_search = any(contains(text,phrase) for phrase in ('festivals','important days','திருவிழாக்கள்','pandigaigal'))
         compatible = pending and (found=={pending.intent} or (not found and (not self.residual(text) or unsupported_range or (language.explicit and not text))))
         if compatible:
             found = {pending.intent}
             if not rasis and pending.rasi:
                 rasis = {pending.rasi}
-            if dates.error=='clarify_date' and pending.dates.start and not unsupported_range and not is_next:
+            if dates.error=='clarify_date' and pending.dates.start and not unsupported_range and not is_next and (name is None or name==pending.festival or (pending.festival is None and not independent)) and (not independent or state.pending is not None):
                 dates = pending.dates
-            if name is None:
+            if name is None and not broad_search:
                 name = pending.festival
             timing_filters = dict(pending.timing_filters)
-        elif found and len(found)==1 and not state.pending and state.last_query and dates.error=='clarify_date' and not is_next:
+        elif found and len(found)==1 and not state.pending and state.last_query and dates.error=='clarify_date' and not is_next and name is None and not independent:
             # A deliberate new intent can reuse an already-resolved date, but
             # never the previous intent's Rasi/festival slots.
             dates = state.last_query.dates
@@ -166,7 +217,11 @@ class ChatService:
         if intent in UNAVAILABLE or definition.get('data_status')=='Needs data source':
             return finish('unavailable','unavailable',field=label(intent))
         if intent=='rasi_palan' and len(rasis)!=1:
-            return finish('clarify_rasi','clarification')
+            reply = finish('clarify_rasi','clarification')
+            if resolved is not None and name and dates.start:
+                entity = self.terms.value(name[2],name[0],lang)['text']
+                reply['answer'] = f'{entity} ({dates.start.isoformat()}) — '+reply['answer']
+            return reply
         is_search = intent in ('festival','important_days')
         if is_search and name is None and self.residual(text,intent):
             return finish('clarify_intent','clarification')
