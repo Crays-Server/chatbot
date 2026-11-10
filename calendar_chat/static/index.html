@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Om Tamil Calendar · கேள்வி கேளுங்கள்</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/chat.js" defer></script>
+  <script src="/static/account.js" defer></script>
+</head>
+<body>
+  <main>
+    <header><div class="mark" aria-hidden="true">ஓம்</div><div><p class="eyebrow">OM TAMIL CALENDAR</p><h1>உங்கள் நாளை அறிந்துகொள்ளுங்கள்</h1><p class="sub">Ask about your day in Tamil, Tanglish or English.</p></div></header>
+    <section class="chat" aria-label="Calendar chat">
+      <div class="account-bar"><span id="identity-status">Calendar access</span><button id="login" type="button" hidden>Sign in</button><button id="logout" type="button" hidden>Sign out</button></div>
+      <div class="toolbar"><span class="badge">2025 – 2027</span><label for="language">Answer language / பதில் மொழி</label><select id="language"><option value="auto">Auto · தானாக</option><option value="ta">தமிழ்</option><option value="tanglish">Tanglish</option><option value="en">English</option></select></div>
+      <div id="messages" role="log" aria-live="polite" aria-relevant="additions"><article class="assistant"><p>வணக்கம்! இன்று என்ன தெரிந்துகொள்ள விரும்புகிறீர்கள்?</p><p>Choose a suggestion or type a question with a date.</p></article></div>
+      <div class="suggestions" aria-label="Example questions"><button type="button" data-query="இன்று என்ன திதி?">இன்றைய திதி</button><button type="button" data-query="Inniku nalla neram enna?">Nalla neram</button><button type="button" data-query="What festival is tomorrow?">Tomorrow’s festivals</button></div>
+      <form id="chat-form"><label class="sr-only" for="message">Your question / உங்கள் கேள்வி</label><textarea id="message" maxlength="1000" rows="2" required placeholder="இன்று என்ன நட்சத்திரம்? · Inniku enna thithi?"></textarea><button id="send" type="submit">Ask <span aria-hidden="true">↗</span></button></form>
+      <p id="request-status" role="status"></p>
+    </section>
+    <details id="knowledge-panel" class="knowledge-panel">
+      <summary>Knowledge sources / தகவல் மூலங்கள்</summary>
+      <p>Private sources require sign-in. Answers quote authorized evidence and preserve its original language.</p>
+      <p id="document-status" role="status"></p>
+      <ul id="document-list"></ul>
+      <form id="document-form" hidden>
+        <label>Document title<input id="document-title" maxlength="300" required></label>
+        <label>PDF or article<input id="document-file" type="file" accept=".pdf,.txt,.html" required></label>
+        <label>Source reference<input id="document-source" maxlength="1000"></label>
+        <label><input id="document-share" type="checkbox"> Share with User role in my organization</label>
+        <button type="submit">Upload source</button>
+      </form>
+    </details>
+    <footer>Calendar answers use the imported records. Unverified translations stay in their original form.<br>நாள்காட்டித் தரவின் அடிப்படையில் பதில்கள் வழங்கப்படுகின்றன.</footer>
+  </main>
+</body>
+</html>

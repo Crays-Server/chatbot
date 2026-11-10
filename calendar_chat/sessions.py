@@ -44,6 +44,7 @@ class Payload(BaseModel):
     detected_language: str | None = None
     pending: Query | None = None
     last_query: Query | None = None
+    knowledge_query: str | None = Field(default=None,max_length=1000)
 
 
 def encode(state):
@@ -63,7 +64,7 @@ def decode(raw):
         data['dates'] = DateResult(**data['dates'])
         return PendingQuery(**data)
     return ConversationState(query(value.pending), value.preferred_language,
-                             value.detected_language, query(value.last_query))
+                             value.detected_language, query(value.last_query), value.knowledge_query)
 
 
 class RedisSessionStore:

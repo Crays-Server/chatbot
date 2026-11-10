@@ -15,6 +15,8 @@ class Orchestrator:
     def answer(self, message, language='auto', state=None, user=None):
         route = self.classifier.classify(message, state) if self.enabled else 'structured'
         if route != 'knowledge':
+            if state:
+                state.knowledge_query = None
             return self.calendar.answer(message, language, state)
         selected = language_for(message, language)
         output_language = selected.response if selected.explicit or not state or not state.preferred_language else state.preferred_language
@@ -27,5 +29,11 @@ class Orchestrator:
             state.preferred_language = output_language
             result['conversation'] = state.summary()
         if self.knowledge is not None and user is not None and user.tenant:
-            return self.knowledge.answer(message, result, user)
+            effective = rewrite(message)
+            if state and state.knowledge_query and (not selected.normalized or effective.casefold() in ('tell me more','more','continue','melum','மேலும்')):
+                effective = state.knowledge_query if not selected.normalized else (state.knowledge_query+' '+effective)[:1000]
+            answered = self.knowledge.answer(effective, result, user)
+            if state and answered['status'] == 'ok':
+                state.knowledge_query = effective
+            return answered
         return result

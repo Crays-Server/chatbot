@@ -27,6 +27,7 @@ class ConversationState:
     preferred_language: str | None = None
     detected_language: str | None = None
     last_query: PendingQuery | None = None
+    knowledge_query: str | None = None
 
     def summary(self):
         return {'preferred_language':self.preferred_language,'detected_language':self.detected_language,

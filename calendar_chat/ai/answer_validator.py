@@ -27,5 +27,7 @@ def validate_answer(raw, evidence):
             raise ValueError('Unsupported claim or citation')
         if re.search(r'\b(?:19|20|21)\d{2}\b|\d{1,2}:\d{2}|\d+[/-]\d+', claim.quote):
             raise ValueError('Calendar-like dates and clocks require structured data')
+        if re.search(r'falls on|occurs on|ends at|today.{0,40}(?:tithi|thithi|nakshatra|festival)|இன்று.{0,30}திதி',claim.quote,re.I):
+            raise ValueError('Calendar occurrence assertions require structured data')
         accepted.append({'quote':claim.quote, 'source':source})
     return accepted

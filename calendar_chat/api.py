@@ -23,7 +23,7 @@ from .conversation import SessionStore, SessionCapacityError
 from .service import ChatService
 from .limits import ChatLimits
 from .sessions import make_sessions
-from .security import Authenticator, Identity, identity
+from .security import Authenticator, Identity, identity, browser_auth_config
 from .ai.orchestrator import Orchestrator
 from .rag.api import router as document_router
 
@@ -71,6 +71,7 @@ def create_app(engine=None, clock: Callable[[],date] = local_today, rate_limit_r
             app.state.chat = ChatService(Repository(active_engine),clock=clock)
             app.state.sessions = make_sessions()
             app.state.auth = Authenticator()
+            app.state.browser_auth = browser_auth_config(app.state.auth)
             app.state.orchestrator = Orchestrator(app.state.chat)
             app.state.documents = None
             app.state.jobs = None
@@ -129,6 +130,19 @@ def create_app(engine=None, clock: Callable[[],date] = local_today, rate_limit_r
     @app.get('/',include_in_schema=False)
     def home():
         return FileResponse(STATIC/'index.html',media_type='text/html; charset=utf-8')
+
+    @app.get('/api/auth/config')
+    def auth_config():
+        return app.state.browser_auth
+
+    @app.get('/api/me')
+    def me(user: Identity = Depends(identity)):
+        return {'authenticated':bool(user.tenant),'subject':user.subject,'tenant':user.tenant,'roles':user.roles}
+
+    @app.post('/api/auth/logout')
+    def logout(response:Response):
+        response.delete_cookie('om_calendar_session',path='/api/chat')
+        return {'status':'signed_out'}
 
     @app.post('/api/chat',response_model=ChatResponse)
     def chat(request: ChatRequest, http_request: Request, http_response: Response, user: Identity = Depends(identity)):

@@ -87,3 +87,17 @@ def can_read(document, user):
         'Admin' in user.roles or document['owner_id'] == user.subject or
         user.subject in document.get('allowed_users', []) or
         bool(set(user.roles).intersection(document.get('allowed_roles', []))))
+
+
+def browser_auth_config(auth):
+    config={key:os.environ.get(name,'') for key,name in {
+        'authorization_url':'AUTH_AUTHORIZATION_URL','token_url':'AUTH_TOKEN_URL',
+        'client_id':'AUTH_CLIENT_ID','redirect_uri':'AUTH_REDIRECT_URI'}.items()}
+    for key in ('authorization_url','token_url','redirect_uri'):
+        value=config[key]
+        if value and urlparse(value).scheme!='https' and not (
+            os.environ.get('APP_ENV')!='production' and urlparse(value).hostname in ('127.0.0.1','localhost')):
+            raise ValueError('Browser OAuth URLs require HTTPS')
+    config.update(mode=auth.mode,enabled=auth.mode=='oidc' and bool(config['authorization_url'] and config['token_url'] and config['client_id']),
+                  scopes=os.environ.get('AUTH_SCOPES','openid'))
+    return config
