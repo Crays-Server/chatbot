@@ -73,14 +73,23 @@ def create_app(engine=None, clock: Callable[[],date] = local_today, rate_limit_r
             app.state.orchestrator = Orchestrator(app.state.chat)
             app.state.documents = None
             app.state.jobs = None
+            app.state.retriever = None
             if os.environ.get('DOCUMENTS_ENABLED','false') == 'true':
                 from .rag.document_ingestion import DocumentService
                 from .rag.storage import make_storage
                 from .rag.jobs import make_jobs
                 app.state.documents = DocumentService(active_engine,make_storage())
                 app.state.jobs = make_jobs()
+                if os.environ.get('RAG_ENABLED','false') == 'true':
+                    from .rag.factory import configure_rag
+                    app.state.retriever = configure_rag(app.state.documents)
             yield
         finally:
+            retriever = getattr(app.state,'retriever',None)
+            if retriever:
+                for resource in (retriever.embeddings,retriever.vectors,retriever.reranker):
+                    if hasattr(resource,'close'):
+                        resource.close()
             if hasattr(getattr(app.state, 'sessions', None), 'close'):
                 app.state.sessions.close()
             if engine is None:

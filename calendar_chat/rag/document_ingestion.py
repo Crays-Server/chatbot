@@ -30,7 +30,9 @@ class DocumentService:
     def list(self,user):
         user.require()
         with self.engine.connect() as connection:
-            rows=connection.execute(sa.select(D).where(D.c.tenant_id==user.tenant,D.c.status!='DELETED').order_by(D.c.created_at.desc()).limit(500)).mappings().all()
+            rows=connection.execute(sa.select(D).where(D.c.tenant_id==user.tenant,D.c.status!='DELETED').order_by(D.c.created_at.desc()).limit(501)).mappings().all()
+        if len(rows)>500:
+            raise HTTPException(413,'Document scope exceeds bounded retrieval capacity')
         return [dict(row) for row in rows if can_read(row,user)]
 
     def upload(self,content,kind,title,source,user,allowed_roles=(),allowed_users=(),replaces=None):
@@ -81,7 +83,6 @@ class DocumentService:
 
     def process(self,doc_id):
         now=datetime.now(timezone.utc)
-        lease=str(uuid.uuid4())
         # updated_at is the lease identity; stale jobs cannot publish after deletion/retry.
         with self.engine.begin() as connection:
             changed=connection.execute(D.update().where(D.c.id==doc_id,D.c.status=='PENDING').values(status='PROCESSING',updated_at=now))
@@ -124,7 +125,7 @@ class DocumentService:
         row=self.get(doc_id,user)
         self.require_write(row,user)
         with self.engine.begin() as connection:
-            connection.execute(D.update().where(D.c.id==doc_id).values(status='DELETED',updated_at=datetime.now(timezone.utc)))
+            connection.execute(D.update().where(D.c.id==doc_id).values(status='DELETED',fingerprint=hashlib.sha256(('deleted:'+doc_id).encode()).hexdigest(),updated_at=datetime.now(timezone.utc)))
             connection.execute(C.delete().where(C.c.document_id==doc_id))
         if self.indexer:
             self.indexer.delete(doc_id)
