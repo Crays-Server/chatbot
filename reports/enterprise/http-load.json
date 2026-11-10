@@ -1,0 +1,11 @@
+{
+  "scope": "local calendar HTTP with shared Redis sessions; no LLM inference",
+  "requests": 48,
+  "concurrent_clients": 8,
+  "failures": 0,
+  "error_rate": 0.0,
+  "rps": 10.349372834469634,
+  "median_ms": 721.2656499996228,
+  "p95_ms": 977.8688999977021,
+  "duration_seconds": 4.637962200002221
+}

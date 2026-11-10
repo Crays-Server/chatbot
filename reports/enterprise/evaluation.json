@@ -1,0 +1,151 @@
+{
+  "scope": "local fixture/plumbing evaluation, not BGE/Qwen quality",
+  "models": {
+    "embedding": "development-hash-v1",
+    "reranker": "development-lexical-v1",
+    "generation": "development-extractive"
+  },
+  "classification_accuracy": 1.0,
+  "classification_cases": [
+    {
+      "query": "2026-10-23 thithi",
+      "expected": "structured",
+      "actual": "structured"
+    },
+    {
+      "query": "இன்று திதி",
+      "expected": "structured",
+      "actual": "structured"
+    },
+    {
+      "query": "inniku nalla neram",
+      "expected": "structured",
+      "actual": "structured"
+    },
+    {
+      "query": "Diwali 2026",
+      "expected": "structured",
+      "actual": "structured"
+    },
+    {
+      "query": "explain tomorrow nakshatra",
+      "expected": "structured",
+      "actual": "structured"
+    },
+    {
+      "query": "explain rahu kalam",
+      "expected": "structured",
+      "actual": "structured"
+    },
+    {
+      "query": "Explain Tamil literature",
+      "expected": "knowledge",
+      "actual": "knowledge"
+    },
+    {
+      "query": "தமிழ் இலக்கியம் விளக்கம்",
+      "expected": "knowledge",
+      "actual": "knowledge"
+    },
+    {
+      "query": "thithi artham enna",
+      "expected": "knowledge",
+      "actual": "knowledge"
+    },
+    {
+      "query": "what is panchangam",
+      "expected": "knowledge",
+      "actual": "knowledge"
+    },
+    {
+      "query": "help",
+      "expected": "conversation",
+      "actual": "conversation"
+    },
+    {
+      "query": "hello",
+      "expected": "conversation",
+      "actual": "conversation"
+    },
+    {
+      "query": "reset conversation",
+      "expected": "conversation",
+      "actual": "conversation"
+    },
+    {
+      "query": "unrecognized request xyz",
+      "expected": "unsupported",
+      "actual": "unsupported"
+    }
+  ],
+  "retrieval_and_language": [
+    {
+      "language": "en",
+      "precision_at_k": 1.0,
+      "returned_precision": 1.0,
+      "recall_at_k": 1.0,
+      "hits": 1,
+      "retrieved": 1,
+      "relevant": 1,
+      "response_language_correct": true,
+      "localized_label_correct": true,
+      "source_quote_preserved": true,
+      "translation_quality": "not_evaluated_original_quotes_only",
+      "status": "ok",
+      "citation_correct": true,
+      "elapsed_ms": 9.246
+    },
+    {
+      "language": "ta",
+      "precision_at_k": 1.0,
+      "returned_precision": 1.0,
+      "recall_at_k": 1.0,
+      "hits": 1,
+      "retrieved": 1,
+      "relevant": 1,
+      "response_language_correct": true,
+      "localized_label_correct": true,
+      "source_quote_preserved": true,
+      "translation_quality": "not_evaluated_original_quotes_only",
+      "status": "ok",
+      "citation_correct": true,
+      "elapsed_ms": 3.886
+    },
+    {
+      "language": "tanglish",
+      "precision_at_k": 1.0,
+      "returned_precision": 1.0,
+      "recall_at_k": 1.0,
+      "hits": 1,
+      "retrieved": 1,
+      "relevant": 1,
+      "response_language_correct": true,
+      "localized_label_correct": true,
+      "source_quote_preserved": true,
+      "translation_quality": "not_evaluated_original_quotes_only",
+      "status": "ok",
+      "citation_correct": true,
+      "elapsed_ms": 5.625
+    }
+  ],
+  "grounded_fixture": {
+    "grounded": true,
+    "citation_correct": true,
+    "unsupported_answer": false,
+    "claim_count": 1
+  },
+  "unsupported_rejection_rate": 1.0,
+  "cross_tenant_denied": true,
+  "no_evidence_status": "no_results",
+  "live_model_benchmarks": {
+    "status": "not_run",
+    "reason": "Owner supplied no endpoints; no suitable serving runtime provisioned",
+    "pending": [
+      "BGE retrieval precision/recall",
+      "Qwen faithfulness and relevance",
+      "Tamil/Tanglish translation quality",
+      "GPU memory",
+      "real model latency and concurrency"
+    ]
+  }
+}

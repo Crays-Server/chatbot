@@ -1,0 +1,7 @@
+{
+  "workers_observed": 2,
+  "followups": 24,
+  "status": "passed",
+  "rate_limiting": "tested separately",
+  "topology": "two independent Uvicorn worker processes, explicitly alternating requests"
+}

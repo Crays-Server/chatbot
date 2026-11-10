@@ -1,0 +1,5 @@
+{
+  "status": "not_run",
+  "reason": "No self-hosted model endpoint configured",
+  "production_ready": false
+}
