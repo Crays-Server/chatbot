@@ -1,0 +1,18 @@
+{
+  "status": "planning allowances, not live AWS price quotes or a deployment guarantee",
+  "cpu_foundation_allowance_inr": 32000,
+  "remaining_inr": 18000,
+  "illustrative_continuous_gpu_inr": 52560.0,
+  "illustrative_total_with_gpu_inr": 84560.0,
+  "continuous_gpu_scenario_within_budget": false,
+  "max_gpu_hours_at_assumed_rate": 250.0,
+  "production_cost_validated": false,
+  "excluded_or_unvalidated": [
+    "taxes",
+    "support plan",
+    "sustained GPU hosting",
+    "high availability replicas",
+    "embedding/reranker hardware",
+    "existing VPC/NAT/gateway commitments"
+  ]
+}

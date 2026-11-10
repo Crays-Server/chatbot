@@ -20,7 +20,7 @@ def calendar():
     engine.dispose()
 
 
-@pytest.mark.parametrize('query', ['What is tomorrow thithi?', 'Diwali 2026', 'இன்று திதி', 'inniku nalla neram', 'explain rahu kalam'])
+@pytest.mark.parametrize('query', ['What is tomorrow thithi?', 'Diwali 2026', 'இன்று திதி', 'inniku nalla neram', 'explain rahu kalam', 'What is Mesham horoscope?', 'Explain when is Diwali?'])
 def test_structured_queries_never_use_model(calendar,query):
     knowledge=SimpleNamespace(answer=lambda *args:pytest.fail('Calendar query reached RAG'))
     orchestrator=Orchestrator(calendar,knowledge,enabled=True)

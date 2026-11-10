@@ -1,0 +1,14 @@
+{
+  "date": "2026-11-10",
+  "cloudformation_lint": {
+    "tool": "cfn-lint",
+    "version": "1.60.0",
+    "exit_code": 0
+  },
+  "compose_config": "passed with local interpolation values",
+  "python_compileall": "passed",
+  "javascript_syntax": "passed",
+  "pip_check": "No broken requirements found",
+  "aws_deployed": false,
+  "live_model_or_identity_certified": false
+}

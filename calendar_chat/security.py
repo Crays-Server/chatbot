@@ -39,7 +39,7 @@ class Authenticator:
         self.token_use = os.environ.get('AUTH_TOKEN_USE', '')
         if self.mode == 'oidc':
             url = jwks_url or os.environ.get('AUTH_JWKS_URL', '')
-            if urlparse(url).scheme != 'https' or not self.issuer.startswith('https://') or not self.audience:
+            if urlparse(url).scheme != 'https' or not self.issuer.startswith('https://') or not self.audience or urlparse(url).username or urlparse(self.issuer).username:
                 raise ValueError('OIDC requires HTTPS issuer/JWKS and an audience/client ID')
             self.keys = key_client or jwt.PyJWKClient(url, timeout=3, lifespan=300)
 
@@ -66,8 +66,9 @@ class Authenticator:
                 raise ValueError('Invalid access-token purpose')
             tenant = claims.get('tenant_id', claims.get('custom:tenant_id'))
             roles = claims.get('roles', claims.get('cognito:groups', []))
-            if not isinstance(tenant, str) or not tenant or not isinstance(roles, list) or not all(isinstance(role, str) for role in roles):
+            if not isinstance(tenant, str) or not 1<=len(tenant)<=200 or not claims['sub'] or len(claims['sub'])>200 or not isinstance(roles, list) or len(roles)>100 or not all(isinstance(role, str) for role in roles):
                 raise ValueError('Missing identity context')
+            roles=[{'ContentManager':'Content Manager'}.get(role,role) for role in roles]
             return Identity(claims['sub'], tenant, tuple(role for role in roles if role in ROLES))
         except jwt.PyJWKClientConnectionError:
             raise HTTPException(503, 'Identity provider unavailable') from None
@@ -95,6 +96,8 @@ def browser_auth_config(auth):
         'client_id':'AUTH_CLIENT_ID','redirect_uri':'AUTH_REDIRECT_URI'}.items()}
     for key in ('authorization_url','token_url','redirect_uri'):
         value=config[key]
+        if value and (urlparse(value).username or urlparse(value).password or urlparse(value).fragment):
+            raise ValueError('OAuth URLs cannot contain credentials or fragments')
         if value and urlparse(value).scheme!='https' and not (
             os.environ.get('APP_ENV')!='production' and urlparse(value).hostname in ('127.0.0.1','localhost')):
             raise ValueError('Browser OAuth URLs require HTTPS')

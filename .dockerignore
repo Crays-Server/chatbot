@@ -1,0 +1,16 @@
+.git
+.venv
+.tmp
+.local
+.env
+.env.*
+!.env.*.example
+*.db
+*.xlsx
+**/__pycache__
+.pytest_cache
+reports
+audit
+artifacts
+tests
+qa_suite

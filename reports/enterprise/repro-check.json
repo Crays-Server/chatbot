@@ -1,0 +1,7 @@
+{
+  "source": "staged checkout without an existing database",
+  "bootstrap": "original workbook imported into a new database",
+  "original_calendar_api_regressions": 125,
+  "failures": 0,
+  "skips": 0
+}

@@ -1,0 +1,67 @@
+name: om-tamil-calendar
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: calendar
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD locally}
+    volumes: [postgres-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U postgres -d calendar"]
+      interval: 5s
+      retries: 10
+  redis:
+    image: redis:7-alpine
+    command: [redis-server, --appendonly, 'yes', --maxmemory, 256mb, --maxmemory-policy, noeviction]
+    volumes: [redis-data:/data]
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 5s
+      retries: 10
+  qdrant:
+    image: qdrant/qdrant:v1.20.0
+    volumes: [qdrant-data:/qdrant/storage]
+  app:
+    build: .
+    image: om-tamil-calendar:local
+    ports: [127.0.0.1:8000:8000]
+    environment:
+      APP_ENV: development
+      DATABASE_URL: ${DATABASE_URL:?Set URL-encoded local PostgreSQL DATABASE_URL}
+      SESSION_BACKEND: redis
+      RATE_LIMIT_BACKEND: redis
+      REDIS_URL: redis://redis:6379/0
+      AUTH_MODE: ${AUTH_MODE:-public}
+      HYBRID_AI_ENABLED: ${HYBRID_AI_ENABLED:-false}
+      DOCUMENTS_ENABLED: ${DOCUMENTS_ENABLED:-false}
+      RAG_ENABLED: ${RAG_ENABLED:-false}
+      QDRANT_URL: http://qdrant:6333
+      LLM_BACKEND: ${LLM_BACKEND:-disabled}
+      DOCUMENT_ROOT: /app/.local/documents
+    volumes: [documents:/app/.local/documents]
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+      qdrant: {condition: service_started}
+    mem_limit: 1g
+    cpus: 2
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    read_only: true
+    tmpfs: [/tmp]
+  bootstrap:
+    image: om-tamil-calendar:local
+    profiles: [init]
+    environment:
+      APP_ENV: development
+      DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL}
+    volumes:
+      - ./CALENDAR_2025-2026-2027_TEXT_CHATBOT_READY.xlsx:/source/calendar.xlsx:ro
+    command: [python, scripts/bootstrap_database.py, /source/calendar.xlsx]
+    depends_on:
+      postgres: {condition: service_healthy}
+volumes:
+  postgres-data:
+  redis-data:
+  qdrant-data:
+  documents:

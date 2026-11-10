@@ -26,6 +26,8 @@ from .sessions import make_sessions
 from .security import Authenticator, Identity, identity, browser_auth_config
 from .ai.orchestrator import Orchestrator
 from .rag.api import router as document_router
+from .operations import validate_deployment, configure_logging, Metrics, Observability, readiness
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 STATIC = Path(__file__).parent/'static'
 LOG = logging.getLogger(__name__)
@@ -66,6 +68,8 @@ class ChatResponse(BaseModel):
 def create_app(engine=None, clock: Callable[[],date] = local_today, rate_limit_requests: int | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app):
+        validate_deployment()
+        configure_logging()
         active_engine = engine or make_engine()
         try:
             app.state.chat = ChatService(Repository(active_engine),clock=clock)
@@ -95,7 +99,7 @@ def create_app(engine=None, clock: Callable[[],date] = local_today, rate_limit_r
                 for resource in (retriever.embeddings,retriever.vectors,retriever.reranker):
                     if hasattr(resource,'close'):
                         resource.close()
-                provider=app.state.orchestrator.knowledge.provider
+                provider=getattr(app.state.orchestrator.knowledge,'provider',None)
                 if hasattr(provider,'close'):
                     provider.close()
             if hasattr(getattr(app.state, 'sessions', None), 'close'):
@@ -104,26 +108,12 @@ def create_app(engine=None, clock: Callable[[],date] = local_today, rate_limit_r
                 active_engine.dispose()
 
     app = FastAPI(title='Om Tamil Calendar',version='1.0.0',lifespan=lifespan,default_response_class=UTF8JSONResponse)
-
-    @app.middleware('http')
-    async def security_and_audit(request: Request, call_next):
-        started = time.perf_counter()
-        try:
-            response = await call_next(request)
-        except Exception:
-            LOG.error('unhandled_request method=%s', request.method)
-            raise
-        elapsed_ms = round((time.perf_counter() - started) * 1000, 2)
-        response.headers.setdefault('X-Content-Type-Options', 'nosniff')
-        response.headers.setdefault('X-Frame-Options', 'DENY')
-        response.headers.setdefault('Referrer-Policy', 'no-referrer')
-        response.headers.setdefault('Permissions-Policy', 'camera=(), microphone=(), geolocation=()')
-        if os.environ.get('APP_ENV') == 'production':
-            response.headers.setdefault('Strict-Transport-Security', 'max-age=31536000; includeSubDomains')
-        LOG.info('request method=%s path=%s status=%s duration_ms=%s', request.method, request.url.path, response.status_code, elapsed_ms)
-        return response
+    app.state.metrics = Metrics()
 
     app.add_middleware(ChatLimits,requests=int(os.environ.get('CHAT_RATE_LIMIT','120')) if rate_limit_requests is None else rate_limit_requests)
+    if os.environ.get('ALLOWED_HOSTS'):
+        app.add_middleware(TrustedHostMiddleware,allowed_hosts=[host.strip() for host in os.environ['ALLOWED_HOSTS'].split(',')])
+    app.add_middleware(Observability,metrics=app.state.metrics)
     app.mount('/static',StaticFiles(directory=STATIC),name='static')
     app.include_router(document_router)
 
@@ -134,6 +124,25 @@ def create_app(engine=None, clock: Callable[[],date] = local_today, rate_limit_r
     @app.get('/api/auth/config')
     def auth_config():
         return app.state.browser_auth
+
+    @app.get('/healthz',include_in_schema=False)
+    def health():
+        return {'status':'alive'}
+
+    @app.get('/readyz',include_in_schema=False)
+    def ready():
+        result=readiness(app)
+        return UTF8JSONResponse(status_code=200 if result['ready'] else 503,content=result)
+
+    @app.get('/readyz/knowledge',include_in_schema=False)
+    def knowledge_ready():
+        result=readiness(app)
+        return UTF8JSONResponse(status_code=200 if result['knowledge_ready'] else 503,content=result)
+
+    @app.get('/api/admin/metrics')
+    def metrics(user:Identity=Depends(identity)):
+        user.require(['Admin'])
+        return {'scope':'current process and authorized tenant; resets on restart','requests':app.state.metrics.snapshot(user.tenant)}
 
     @app.get('/api/me')
     def me(user: Identity = Depends(identity)):
@@ -146,6 +155,7 @@ def create_app(engine=None, clock: Callable[[],date] = local_today, rate_limit_r
 
     @app.post('/api/chat',response_model=ChatResponse)
     def chat(request: ChatRequest, http_request: Request, http_response: Response, user: Identity = Depends(identity)):
+        http_request.state.identity = user
         state = None
         try:
             with app.state.sessions.session(http_request.cookies.get('om_calendar_session'), owner=user.scope) as (token,state):

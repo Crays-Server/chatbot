@@ -15,8 +15,12 @@ class IntentClassifier:
         text = normalize(message)
         found = matches(text, self.calendar.aliases)
         dates = parse_dates(text, self.calendar.clock())
+        festival = bool(matches(text, {'names': list(self.calendar.names)}))
+        when = any(contains(text, word) for word in ('when','eppo','eppodhu','எப்போது','எப்போ','எப்பொழுது'))
         factual = (dates.start is not None or dates.error not in (None, 'clarify_date')
-                   or re.search(r'\d+[/-]\d+', text) or bool(found & UNAVAILABLE))
+                   or re.search(r'\d+[/-]\d+', text) or bool(found & UNAVAILABLE)
+                   or bool(matches(text,ALIASES['rasi'])) or 'rasi_palan' in found
+                   or (when and (festival or bool(found))))
         if text in ALIASES.get('reset_phrases',[]):
             return 'conversation'
         # A knowledge request may explain a calendar term, never date its occurrence.

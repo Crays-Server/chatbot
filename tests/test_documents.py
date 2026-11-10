@@ -124,3 +124,22 @@ def test_aws_adapters_use_validated_metadata_only():
         stub.add_response('send_message',{'MessageId':'message'},dict(QueueUrl='https://sqs.ap-south-1.amazonaws.com/123/test',MessageBody=json.dumps({'version':1,'document_id':key})))
         SQSJobs('https://sqs.ap-south-1.amazonaws.com/123/test',sqs).submit(key)
         stub.assert_no_pending_responses()
+
+
+def test_sqs_visibility_heartbeat_and_acknowledgement():
+    import json
+    import time
+    from types import SimpleNamespace
+    doc_id=str(uuid.uuid4())
+    renewals=[]
+    acknowledgements=[]
+    client=SimpleNamespace(receive_message=lambda **kwargs:{'Messages':[{'Body':json.dumps({'version':1,'document_id':doc_id}),'ReceiptHandle':'owned-test-receipt'}]},
+                           change_message_visibility=lambda **kwargs:renewals.append(kwargs),
+                           delete_message=lambda **kwargs:acknowledgements.append(kwargs))
+    def process(received):
+        assert received==doc_id
+        time.sleep(.04)
+        return True
+    SQSJobs('https://queue.example/test',client,heartbeat_seconds=.01).once(SimpleNamespace(process=process))
+    assert renewals and all(row['VisibilityTimeout']==180 for row in renewals)
+    assert len(acknowledgements)==1

@@ -214,3 +214,38 @@ def test_postgresql_failed_import_rolls_back_and_retries(pg, monkeypatch):
         temporary.dispose()
         with engine.begin() as connection:
             connection.exec_driver_sql(f'DROP SCHEMA {schema} CASCADE')
+
+
+def test_postgresql_private_document_lifecycle_and_retrieval(pg, tmp_path):
+    from calendar_chat.rag.document_ingestion import DocumentService
+    from calendar_chat.rag.storage import LocalStorage
+    from calendar_chat.rag.embeddings import HashEmbeddings
+    from calendar_chat.rag.vector_store import MemoryVectors
+    from calendar_chat.rag.hybrid_search import Indexer, HybridSearch
+    from calendar_chat.rag.reranker import LexicalReranker
+    from calendar_chat.security import Identity
+    from fastapi import HTTPException
+    engine, _, _ = pg
+    embeddings=HashEmbeddings()
+    vectors=MemoryVectors(128)
+    documents=DocumentService(engine,LocalStorage(tmp_path/'objects'),Indexer(embeddings,vectors))
+    writer=Identity('pg-editor','pg-tenant',('Editor',))
+    reader=Identity('pg-reader','pg-tenant',('User',))
+    text='தமிழ் இலக்கியம் வளமான மரபைக் கொண்டுள்ளது. Tamil literature has a classical tradition.'
+    row=documents.upload(text.encode(),'text/plain','PostgreSQL knowledge','fixture',writer,allowed_roles=['User'])
+    assert documents.process(row['id'])
+    assert documents.get(row['id'],reader)['status']=='READY'
+    assert documents.upload(text.encode(),'text/plain','PostgreSQL knowledge','fixture',writer,allowed_roles=['User'])['id']==row['id']
+    search=HybridSearch(documents,embeddings,vectors,LexicalReranker())
+    found=search.search('Tamil literature',reader)
+    assert found and found[0]['text']==text
+    assert not search.search('Tamil literature',Identity('pg-reader','foreign-tenant',('Admin',)))
+    version=documents.upload((text+' Additional evidence.').encode(),'text/plain','Version two','fixture',writer,replaces=row['id'])
+    assert version['version']==2
+    documents.reindex(row['id'],writer)
+    assert documents.process(row['id'])
+    documents.delete(row['id'],writer)
+    with pytest.raises(HTTPException) as error:
+        documents.get(row['id'],reader)
+    assert error.value.status_code==404
+    assert not search.search('Tamil literature',reader)

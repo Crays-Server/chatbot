@@ -1,0 +1,20 @@
+{
+  "currency": "INR",
+  "region_assumption": "ap-south-1",
+  "monthly_budget": 50000,
+  "hours_per_month": 730,
+  "planning_inr_per_usd": 90,
+  "status": "planning allowances, not live AWS price quotes or a deployment guarantee",
+  "monthly_allowances": {
+    "cpu_compute_and_ebs": 8000,
+    "rds_single_az_and_backup": 6000,
+    "redis_single_node": 4000,
+    "s3_sqs_and_secrets": 1500,
+    "cloudwatch": 1500,
+    "identity": 2000,
+    "gateway_network_and_transfer": 4000,
+    "contingency": 5000
+  },
+  "gpu_scenario": {"assumed_usd_per_hour": 0.8, "hours": 730, "status": "illustrative sensitivity, not an AWS SKU quote"},
+  "excluded_or_unvalidated": ["taxes", "support plan", "sustained GPU hosting", "high availability replicas", "embedding/reranker hardware", "existing VPC/NAT/gateway commitments"]
+}

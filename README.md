@@ -1,10 +1,14 @@
 # Om Tamil Calendar
 
-Phase 1: PostgreSQL production compatibility now has real local integration tests. See [PostgreSQL migration and validation](docs/POSTGRESQL_MIGRATION.md) for the disposable Docker test runner, environment examples, bootstrap fixes and deployment boundaries. SQLite remains the local development database. Historical reports below retain their original scope.
+The existing calendar engine now has an optional private-document hybrid layer: Redis sessions, verified JWT/tenant permissions, PDF/article ingestion, local/S3 storage, local/SQS jobs, Qdrant hybrid retrieval, reranking, a configurable self-hosted model provider, grounded citations and a source-management UI. Calendar facts remain deterministic SQL reads. Safe defaults leave private knowledge/model services disabled.
 
-The [1,000-case quality suite](docs/QUALITY_SUITE.md) runs against the actual local API with independent source fixtures. See [baseline/final results](reports/quality1000/REPORT.md). Run it repeatedly with `.\.venv\Scripts\python.exe -m qa_suite.run`; it chooses a unique report label automatically.
+See [current architecture](docs/ENTERPRISE_ARCHITECTURE.md), [implementation status and evidence](reports/enterprise/IMPLEMENTATION_STATUS.md), [deployment and budget assumptions](docs/AWS_DEPLOYMENT.md), and [PostgreSQL validation](docs/POSTGRESQL_MIGRATION.md). Live Qwen/BGE quality, hosted identity acceptance and AWS deployment remain pending; local fixture models do not establish production AI quality.
 
-The database layer now has a deterministic Tamil, Tanglish and English text chatbot. The original workbook and imported records remain unchanged. No external AI, MCP server, voice feature or load-test claim is included. See [multilingual setup and API documentation](docs/MULTILINGUAL.md) and [actual implementation results](reports/multilingual/IMPLEMENTATION_REPORT.md).
+Run the complete local infrastructure regression suite with `.\.venv\Scripts\python.exe scripts/test_enterprise.py` after installing `requirements-qa.txt` and `requirements-aws.txt`. Docker must be available. All test services are disposable and loopback-only. The original workbook and existing SQLite binary are retained unchanged.
+
+The [1,000-case quality suite](docs/QUALITY_SUITE.md) runs against the actual local API with independent source fixtures. See [final results](reports/quality1000/enterprise-final-20261110.md). Run it repeatedly with `.\.venv\Scripts\python.exe -m qa_suite.run`; it chooses a unique report label automatically.
+
+The original calendar delivery provides deterministic Tamil, Tanglish and English text chat. Its workbook and imported records remain unchanged. Historical multilingual reports describe that calendar foundation; current optional AI modules and their measured limits are documented above. No voice or astronomical calculation engine has been introduced.
 
 To run the chat after the database setup below:
 
@@ -16,7 +20,7 @@ $env:DATABASE_URL = 'sqlite:///calendar.local.db'
 
 Open `http://127.0.0.1:8000`. API documentation is at `/docs`. The database instructions below describe the completed database foundation; the historical database approval boundary has been superseded by the subsequent explicit multilingual implementation request.
 
-The [multilingual bug-fix report](reports/bugfixes/REPORT.md) documents session-scoped follow-ups, confirmed Tithi/Nakshatra end times, corrected festival filters and the current regression results. Session memory is for a single application worker; the original workbook and imported database remain unchanged.
+The historical multilingual bug-fix report documents session-scoped follow-ups, confirmed Tithi/Nakshatra end times and corrected festival filters. Default development session memory serves one worker; configured Redis sessions share context across workers. The original workbook and imported database remain unchanged.
 
 ## Windows setup
 

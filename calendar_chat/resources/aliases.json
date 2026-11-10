@@ -1,0 +1,57 @@
+{
+  "intents": {
+    "help": ["help", "உதவி", "udhavi", "what can you do"],
+    "greeting": ["வணக்கம்", "vanakkam", "hello", "hi"],
+    "calendar_by_date": ["calendar", "நாட்காட்டி", "naatkaatti", "daily calendar", "tamil date", "தமிழ் தேதி", "tamil month", "தமிழ் மாதம்", "tamil year", "தமிழ் ஆண்டு", "weekday", "கிழமை"],
+    "panchangam": ["panchangam", "பஞ்சாங்கம்"],
+    "thithi": ["thithi", "tithi", "திதி"],
+    "nakshatra": ["nakshatra", "nakshatram", "natchathiram", "natchatiram", "நட்சத்திரம்", "நட்சத்திர"],
+    "festival": ["festival", "festivals", "திருவிழா", "பண்டிகை", "pandigai", "special day"],
+    "nalla_neram": ["nalla neram", "நல்ல நேரம்", "நல்லநேரம்", "auspicious time", "good time", "gowri", "கௌரி"],
+    "chandrashtamam": ["chandrashtamam", "chandrastamam", "சந்திராஷ்டமம்"],
+    "rasi_palan": ["rasi palan", "ராசி பலன்", "ராசிபலன்", "horoscope", "prediction"],
+    "yogam": ["yogam", "yoga", "யோகம்"],
+    "muhurtham": ["muhurtham", "muhuruthum", "முகூர்த்தம்", "முஹூர்த்தம்"],
+    "vasthu": ["vasthu", "vastu", "வாஸ்து"],
+    "kari": ["kari", "கரிநாள்", "கரி நாள்", "காரி"],
+    "important_days": ["important days", "important day", "முக்கிய நாட்கள்", "முக்கிய நாள்", "mukkiya naal"],
+    "fasting": ["fasting", "fast", "viratham", "vratham", "விரதம்", "உபவாசம்", "upavasam", "நோன்பு"],
+    "rahu_kalam": ["rahu kalam", "rahukalam", "ராகு காலம்", "ராகுகாலம்"],
+    "yamagandam": ["yamagandam", "எமகண்டம்"],
+    "kuligai": ["kuligai", "gulikai", "குளிகை"],
+    "karana": ["karana", "karanam", "கரணம்"],
+    "paksha": ["paksha", "paksham", "பட்சம்", "வளர்பிறை", "தேய்பிறை"]
+  },
+  "dates": {
+    "today": ["today", "இன்று", "இன்றைய", "இன்றைக்கு", "innaiku", "inniku", "innikku", "innikki", "iniku", "indru"],
+    "tomorrow": ["tomorrow", "நாளை", "நாளைக்கு", "naalaiku", "naalai", "naliku", "nalaiku"],
+    "yesterday": ["yesterday", "நேற்று", "netru", "nethu"],
+    "this_month": ["this month", "இந்த மாதம்", "indha maasam", "intha maasam"],
+    "next": ["next", "அடுத்த", "adutha"]
+  },
+  "rasi": {
+    "1": ["mesham", "மேஷம்", "aries"],
+    "2": ["rishabam", "ரிஷபம்", "taurus"],
+    "3": ["mithunam", "மிதுனம்", "gemini"],
+    "4": ["kadagam", "kadaka", "kadaga rasi", "kadaga", "kadaagama", "கடகம்", "cancer"],
+    "5": ["simmam", "சிம்மம்", "leo"],
+    "6": ["kanni", "கன்னி", "virgo"],
+    "7": ["thulam", "துலாம்", "libra"],
+    "8": ["viruchigam", "விருச்சிகம்", "scorpio"],
+    "9": ["dhanusu", "தனுசு", "sagittarius"],
+    "10": ["makaram", "magaram", "மகரம்", "capricorn"],
+    "11": ["kumbam", "கும்பம்", "aquarius"],
+    "12": ["meenam", "meena", "மீனம்", "pisces"]
+  },
+  "tanglish_markers": ["inniku", "innikku", "innikki", "iniku", "innaiku", "indru", "naalaiku", "naliku", "naalai", "enna", "ennanga", "eppo", "sollu", "sollunga", "indha", "intha", "maasam", "viratham", "vratham", "nalla", "neram", "natchathiram", "palan", "vanakkam", "irukka", "netru"],
+  "english_markers": ["what", "which", "when", "is", "are", "the", "today", "tomorrow", "yesterday", "festival", "auspicious", "fasting", "month", "show", "tell", "please", "on"],
+  "question_words": {"what": ["enna", "ennanga", "என்ன"], "when": ["eppo", "எப்போது"]},
+  "verified_alias_notes": {"rasi.4": "Kadagam variants explicitly supplied in the user's multilingual bug report; exact phrase matching only."},
+  "festival_names": {
+    "DIWALI": {"aliases": ["diwali", "deepavali", "deepawali", "தீபாவளி"], "match": "exact", "authority": "User-confirmed Diwali identity in bug report; source label DIWALI verified in imported festival cells."}
+  },
+  "timing_periods": {"MORNING":["morning","காலை","kaalai"],"EVENING":["evening","மாலை","maalai"]},
+  "gowri_words":["gowri","கௌரி","gowri nalla neram"],
+  "unsupported_ranges":["next week","அடுத்த வாரம்","adutha vaaram"],
+  "reset_phrases":["reset conversation","start over","புதிய உரையாடல்","pudhusa aarambi"]
+}

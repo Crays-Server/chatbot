@@ -1,0 +1,114 @@
+{
+  "version": "2026-10-23.2",
+  "validation": "Calendar term spellings cross-checked against the cited Tamil publishers. UI phrases are editorial templates. This is a curated dictionary, not a complete translation corpus or independent astronomical validation.",
+  "sources": {
+    "user": "User-confirmed source rules and terminology examples, 23 October 2026",
+    "nakshatra": "https://mypanchang.com/nakshatras.html",
+    "temple": "https://www.murugantemple.ch/wp-content/uploads/2025/04/Panchangam_2025-2026.pdf",
+    "tithi": "https://www.siddha.jfn.ac.lk/wp-content/uploads/2018/01/Maruthuvavum-Sothidamum.pdf",
+    "months": "https://tamildigitallibrary.in/assets/docs/uploads/primary_files/book/TVA_BOK_0000188_இராகதாளப்_பிரத்தாரம்.pdf",
+    "festivals": "https://www.drikpanchang.com/tamil/tamil-calendar.html?lang=ta",
+    "rasi": "https://apsaraepublications.com/e-magz/panchaangam_2015.pdf",
+    "yogam": "https://astrology.tamilcube.com/tamil-panchangam/"
+  },
+  "labels": {
+    "greeting": {"en":"Hello! Ask me about the calendar.","ta":"வணக்கம்! நாட்காட்டி பற்றிக் கேளுங்கள்.","tanglish":"Vanakkam! Calendar patri kelungal."},
+    "help": {"en":"Help","ta":"உதவி","tanglish":"Udhavi"},
+    "calendar_by_date": {"en":"Daily calendar","ta":"நாட்காட்டி","tanglish":"Naal calendar"},
+    "panchangam": {"en":"Panchangam","ta":"பஞ்சாங்கம்","tanglish":"Panchangam"},
+    "thithi": {"en":"Tithi","ta":"திதி","tanglish":"Thithi"},
+    "nakshatra": {"en":"Nakshatra","ta":"நட்சத்திரம்","tanglish":"Natchathiram"},
+    "yogam": {"en":"Yogam","ta":"யோகம்","tanglish":"Yogam"},
+    "karana": {"en":"Karana","ta":"கரணம்","tanglish":"Karanam"},
+    "paksha": {"en":"Paksha","ta":"பட்சம்","tanglish":"Paksham"},
+    "festival": {"en":"Festivals / special days","ta":"திருவிழா / சிறப்பு நாள்","tanglish":"Pandigai / sirappu naal"},
+    "important_days": {"en":"Important days","ta":"முக்கிய நாட்கள்","tanglish":"Mukkiya naatkal"},
+    "nalla_neram": {"en":"Auspicious time","ta":"நல்ல நேரம்","tanglish":"Nalla Neram"},
+    "gowri_nalla_neram": {"en":"Gowri auspicious time","ta":"கௌரி நல்ல நேரம்","tanglish":"Gowri Nalla Neram"},
+    "chandrashtamam": {"en":"Chandrashtamam","ta":"சந்திராஷ்டமம்","tanglish":"Chandrashtamam"},
+    "rasi_palan": {"en":"Rasi Palan","ta":"ராசி பலன்","tanglish":"Rasi Palan"},
+    "muhurtham": {"en":"Muhurtham","ta":"முகூர்த்தம்","tanglish":"Muhurtham"},
+    "vasthu": {"en":"Vasthu","ta":"வாஸ்து","tanglish":"Vasthu"},
+    "kari": {"en":"Kari day","ta":"கரிநாள்","tanglish":"Kari naal"},
+    "fasting": {"en":"Fasting","ta":"விரதம்","tanglish":"Viratham"},
+    "rahu_kalam": {"en":"Rahu Kalam","ta":"ராகு காலம்","tanglish":"Rahu Kalam"},
+    "yamagandam": {"en":"Yamagandam","ta":"எமகண்டம்","tanglish":"Yamagandam"},
+    "kuligai": {"en":"Kuligai","ta":"குளிகை","tanglish":"Kuligai"},
+    "date": {"en":"Date","ta":"தேதி","tanglish":"Thethi"},
+    "tamil_date": {"en":"Tamil date","ta":"தமிழ் தேதி","tanglish":"Tamil thethi"},
+    "tamil_month": {"en":"Tamil month","ta":"தமிழ் மாதம்","tanglish":"Tamil maasam"},
+    "tamil_year_name": {"en":"Tamil year","ta":"தமிழ் ஆண்டு","tanglish":"Tamil aandu"},
+    "weekday": {"en":"Weekday","ta":"கிழமை","tanglish":"Kizhamai"},
+    "morning": {"en":"Morning","ta":"காலை","tanglish":"Kaalai"},
+    "evening": {"en":"Evening","ta":"மாலை","tanglish":"Maalai"},
+    "morning_nalla": {"en":"Morning auspicious time","ta":"காலை நல்ல நேரம்","tanglish":"Kaalai Nalla Neram"},
+    "evening_nalla": {"en":"Evening auspicious time","ta":"மாலை நல்ல நேரம்","tanglish":"Maalai Nalla Neram"},
+    "morning_gowri_nalla": {"en":"Morning Gowri auspicious time","ta":"காலை கௌரி நல்ல நேரம்","tanglish":"Kaalai Gowri Nalla Neram"},
+    "evening_gowri_nalla": {"en":"Evening Gowri auspicious time","ta":"மாலை கௌரி நல்ல நேரம்","tanglish":"Maalai Gowri Nalla Neram"},
+    "recorded_timing": {"en":"Source timing","ta":"மூல நேரப் பதிவு","tanglish":"Moola nera pathivu"},
+    "next_recorded_timing": {"en":"Matching event name, next dated source timing","ta":"அதே பெயருள்ள நிகழ்வின் அடுத்த தேதியிட்ட மூல நேரப் பதிவு","tanglish":"Athe peyarulla nigazhvin adutha thethiyitta moola nera pathivu"},
+    "end_time_unconfirmed": {"en":"End time is not explicitly confirmed by the source","ta":"முடிவு நேரம் மூலத்தில் தெளிவாக உறுதிப்படுத்தப்படவில்லை","tanglish":"Mudivu neram moolathil thelivaaga uruthippaduthappadavillai"},
+    "until": {"en":"until","ta":"வரை","tanglish":"varai"},
+    "event_until": {"en":"until {date} {time}","ta":"{date} {time} வரை","tanglish":"{date} {time} varai"},
+    "from": {"en":"from","ta":"தொடக்கம்","tanglish":"thodakkam"},
+    "followed_by": {"en":"followed by","ta":"பின்னர்","tanglish":"pinnar"},
+    "end_time_unavailable": {"en":"End time unavailable: source clock is missing or invalid","ta":"முடிவு நேரம் கிடைக்கவில்லை: மூல நேரப் பதிவு இல்லை அல்லது செல்லாது","tanglish":"Mudivu neram kidaikkavillai: moola nera pathivu illai allathu sellaathu"},
+    "after": {"en":"After the preceding event","ta":"முந்தைய நிகழ்வுக்குப் பிறகு","tanglish":"Munthaiya nigazhvukku piragu"},
+    "full_day": {"en":"Full day","ta":"முழு நாள்","tanglish":"Muzhu naal"},
+    "no_timing": {"en":"No timing available","ta":"நேரத் தகவல் இல்லை","tanglish":"Nera thagaval illai"},
+    "missing": {"en":"Not recorded","ta":"பதிவு இல்லை","tanglish":"Pathivu illai"},
+    "marked": {"en":"Marked in source","ta":"மூலத்தில் குறிக்கப்பட்டுள்ளது","tanglish":"Moolathil kurikkappattullathu"},
+    "unmarked": {"en":"Not marked; this does not confirm absence","ta":"குறிக்கப்படவில்லை; இல்லை என்று உறுதிப்படுத்த முடியாது","tanglish":"Kurikkappadavillai; illai endru uruthippadutha mudiyathu"},
+    "untranslated": {"en":"Original text; translation unavailable","ta":"மூல உரை; மொழிபெயர்ப்பு இல்லை","tanglish":"Moola urai; mozhipeyarppu illai"},
+    "unavailable": {"en":"Verified data for {field} is unavailable in the current dataset.","ta":"தற்போதைய தரவுத்தொகுப்பில் {field} பற்றிய சரிபார்க்கப்பட்ட தகவல் இல்லை.","tanglish":"Tharpothaiya dataset-il {field} patriya saripaarkkappatta thagaval illai."},
+    "no_results": {"en":"No matching record is present in this dataset.","ta":"இந்தத் தரவுத்தொகுப்பில் பொருத்தமான பதிவு இல்லை.","tanglish":"Indha dataset-il poruthamaana pathivu illai."},
+    "clarify_intent": {"en":"Please specify what you need: calendar, tithi, nakshatra, timings, festival or Rasi Palan.","ta":"நாட்காட்டி, திதி, நட்சத்திரம், நல்ல நேரம், திருவிழா அல்லது ராசி பலன் — எது வேண்டும்?","tanglish":"Calendar, thithi, natchathiram, nalla neram, pandigai allathu rasi palan — ethu vendum?"},
+    "clarify_date": {"en":"Which date? Use today, tomorrow or YYYY-MM-DD.","ta":"எந்த தேதி? இன்று, நாளை அல்லது YYYY-MM-DD வடிவில் குறிப்பிடுங்கள்.","tanglish":"Entha thethi? Inniku, naalaiku allathu YYYY-MM-DD kurippidungal."},
+    "invalid_date": {"en":"That date is invalid. Please use YYYY-MM-DD.","ta":"அந்த தேதி செல்லாது. YYYY-MM-DD வடிவில் குறிப்பிடுங்கள்.","tanglish":"Antha thethi sellaathu. YYYY-MM-DD kurippidungal."},
+    "ambiguous_date": {"en":"Please give one unambiguous date using YYYY-MM-DD.","ta":"தெளிவான ஒரு தேதியை YYYY-MM-DD வடிவில் குறிப்பிடுங்கள்.","tanglish":"Thelivaana oru thethiyai YYYY-MM-DD vadivil kurippidungal."},
+    "clarify_rasi": {"en":"Which Rasi? Please specify one sign.","ta":"எந்த ராசி? ஒரு ராசியைக் குறிப்பிடுங்கள்.","tanglish":"Entha rasi? Oru rasi kurippidungal."},
+    "clarify_language": {"en":"Please select a response language: Tamil, Tanglish or English.","ta":"பதில் மொழியைத் தேர்ந்தெடுக்கவும்: தமிழ், தங்கிலீஷ் அல்லது ஆங்கிலம்.","tanglish":"Bathil mozhiyai thernthedukkavum: Tamil, Tanglish allathu English."},
+    "out_of_range": {"en":"The requested date is outside the available coverage: {start} to {end}.","ta":"கேட்ட தேதி கிடைக்கும் தரவு வரம்புக்கு வெளியே உள்ளது: {start} முதல் {end} வரை.","tanglish":"Ketta thethi kidaikkum data varambukku veliye ullathu: {start} muthal {end} varai."},
+    "service_unavailable": {"en":"Calendar data is temporarily unavailable. Please try again.","ta":"நாட்காட்டித் தகவல் தற்போது கிடைக்கவில்லை. மீண்டும் முயற்சிக்கவும்.","tanglish":"Calendar thagaval tharpothu kidaikkavillai. Meendum muyarchikkavum."},
+    "reset_done": {"en":"Conversation reset. What would you like to know?","ta":"உரையாடல் புதிதாகத் தொடங்கியது. என்ன தெரிந்துகொள்ள விரும்புகிறீர்கள்?","tanglish":"Uraiyaadal pudhithaaga thodangiyathu. Enna therinthukolla virumbugireergal?"},
+    "help_text": {"en":"Ask about a date's calendar, Panchangam, tithi, nakshatra, festivals, auspicious time, Chandrashtamam, Rasi Palan, Yogam, Muhurtham, Vasthu, Kari or important days. Specify a date and a Rasi for predictions. Fasting and inauspicious timings are unavailable.","ta":"தேதியுடன் நாட்காட்டி, பஞ்சாங்கம், திதி, நட்சத்திரம், திருவிழா, நல்ல நேரம், சந்திராஷ்டமம், ராசி பலன், யோகம், முகூர்த்தம், வாஸ்து, கரிநாள் அல்லது முக்கிய நாட்கள் பற்றிக் கேளுங்கள். பலனுக்கு ராசியையும் குறிப்பிடுங்கள். விரதம் மற்றும் தவிர்க்க வேண்டிய நேரத் தகவல்கள் இல்லை.","tanglish":"Thethiyudan calendar, panchangam, thithi, natchathiram, pandigai, nalla neram, chandrashtamam, rasi palan, yogam, muhurtham, vasthu, kari allathu mukkiya naatkal patri kelungal. Palanukku rasiyaiyum kurippidungal. Viratham matrum thavirkka vendiya nera thagaval illai."}
+  },
+  "values": {
+    "thithi": {
+      "reference": "tithi",
+      "ta": {"PRATHAMA":"பிரதமை","DWITIYA":"துவிதியை","TRITIYA":"திரிதியை","CHATURTHI":"சதுர்த்தி","PANCHAMI":"பஞ்சமி","SHASHTI":"சஷ்டி","SAPTAMI":"சப்தமி","ASHTAMI":"அட்டமி","NAVAMI":"நவமி","DASAMI":"தசமி","EKADASI":"ஏகாதசி","DVADASI":"துவாதசி","TRAYODASI":"திரயோதசி","CHATURDASHI":"சதுர்த்தசி","PURNIMA":"பௌர்ணமி","AMAVASYA":"அமாவாசை"},
+      "additional_references": ["temple", "festivals"]
+    },
+    "nakshatra": {
+      "reference":"nakshatra",
+      "ta": {"ASWINI":"அசுவினி","BHARANI":"பரணி","KARTHIGAI":"கிருத்திகை","ROHINI":"ரோகிணி","MRIGASHEERSHAM":"மிருகசிரீஷம்","THIRUVAATHIRAI":"திருவாதிரை","PUNARPOOSAM":"புனர்பூசம்","POOSAM":"பூசம்","AAYILYAM":"ஆயில்யம்","MAKAM":"மகம்","POORAM":"பூரம்","UTHIRAM":"உத்திரம்","HASTHAM":"ஹஸ்தம்","CHITHIRAI":"சித்திரை","SWAATHI":"சுவாதி","VISAAKAM":"விசாகம்","ANUSHAM":"அனுஷம்","KETTAI":"கேட்டை","MOOLAM":"மூலம்","POORAADAM":"பூராடம்","UTHIRAADAM":"உத்திராடம்","THIRUVONAM":"திருவோணம்","AVITTAM":"அவிட்டம்","SADAYAM":"சதயம்","POORATTATHI":"பூரட்டாதி","UTHIRATTATHI":"உத்திரட்டாதி","REVATHI":"ரேவதி"},
+      "additional_references":["temple"]
+    },
+    "tamil_month": {
+      "reference":"months",
+      "ta":{"CITTIRAI":"சித்திரை","VAIKACI":"வைகாசி","ANI":"ஆனி","ADI":"ஆடி","AVANI":"ஆவணி","PURATTACI":"புரட்டாசி","AIPPACI":"ஐப்பசி","KARTTIKAI":"கார்த்திகை","MARKAZHI":"மார்கழி","TAI":"தை","MACI":"மாசி","PANKUNI":"பங்குனி"}
+    },
+    "rasi": {
+      "reference":"rasi",
+      "ta":{"Mesham":"மேஷம்","Rishabam":"ரிஷபம்","Mithunam":"மிதுனம்","Kadagam":"கடகம்","Simmam":"சிம்மம்","Kanni":"கன்னி","Thulam":"துலாம்","Viruchigam":"விருச்சிகம்","Dhanusu":"தனுசு","Makaram":"மகரம்","Kumbam":"கும்பம்","Meenam":"மீனம்"}
+    },
+    "weekday": {
+      "reference":"festivals",
+      "ta":{"Mon":"திங்கள்","Tue":"செவ்வாய்","Wed":"புதன்","Thu":"வியாழன்","Fri":"வெள்ளி","Sat":"சனி","Sun":"ஞாயிறு"}
+    },
+    "yogam": {
+      "reference":"yogam",
+      "ta":{"Siddha":"சித்த","Amrita":"அமிர்த","Marana":"மரண"},
+      "additional_references":["temple"]
+    },
+    "festival": {
+      "reference":"festivals",
+      "ta":{"PONGAL":"பொங்கல்","THAIAMAVASAI":"தை அமாவாசை","THAIPUSAM":"தைப்பூசம்","MASIMAGAM":"மாசி மகம்","MAHASIVARATRI":"மஹா சிவராத்திரி","TAMILNEWYEAR":"புத்தாண்டு","PANGUNIUTRAM":"பங்குனி உத்திரம்","DIWALI":"தீபாவளி"}
+    },
+    "tamil_year_name": {"reference":"user","ta":{}},
+    "rasi_palan": {"reference":"user","ta":{}},
+    "important_days": {"reference":"user","ta":{}}
+  },
+  "description_translations": [],
+  "value_aliases": {"thithi":{"Pournami":"PURNIMA"},"nakshatra":{"Shravana":"THIRUVONAM"}}
+}

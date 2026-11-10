@@ -1,0 +1,10 @@
+{
+  "image": "om-tamil-calendar:validation",
+  "platform": "Docker Linux",
+  "nonroot": true,
+  "readonly_root": true,
+  "health": "passed",
+  "readiness": "passed",
+  "calendar_query": "passed",
+  "cloud_deployed": false
+}

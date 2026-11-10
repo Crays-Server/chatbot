@@ -1,0 +1,20 @@
+name: local-infrastructure-tests
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -c constraints.txt -r requirements-qa.txt -r requirements-aws.txt
+      - run: python scripts/test_enterprise.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: regression-evidence
+          path: reports/postgresql/regressions.xml

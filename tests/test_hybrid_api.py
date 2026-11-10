@@ -76,3 +76,10 @@ def test_browser_auth_configuration_no_secrets(monkeypatch):
     monkeypatch.setenv('AUTH_TOKEN_URL','http://remote.example/token')
     with pytest.raises(ValueError):
         browser_auth_config(Authenticator('public'))
+
+
+@pytest.mark.parametrize('url',['https://user:private@issuer.example/token','https://issuer.example/token#fragment'])
+def test_oauth_config_rejects_credential_urls(monkeypatch,url):
+    monkeypatch.setenv('AUTH_TOKEN_URL',url)
+    with pytest.raises(ValueError):
+        browser_auth_config(Authenticator('public'))

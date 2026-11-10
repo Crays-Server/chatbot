@@ -48,7 +48,7 @@ def test_signature_roles_and_tenant_authorization(signing):
     with pytest.raises(HTTPException):
         auth.authenticate('Bearer ' + jwt.encode(claims, wrong, algorithm='RS256'))
     with pytest.raises(HTTPException):
-        auth.authenticate('Bearer ' + jwt.encode(claims, 'test-only-key', algorithm='HS256'))
+        auth.authenticate('Bearer ' + jwt.encode(claims, 'test-only-HMAC-key-for-algorithm-confusion-check', algorithm='HS256'))
 
 
 def test_development_auth_forbidden_in_production(monkeypatch):
