@@ -1,39 +1,67 @@
 <!doctype html>
-<html lang="en">
+<html lang="ta">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light">
-  <title>Om Tamil Calendar · கேள்வி கேளுங்கள்</title>
-  <link rel="stylesheet" href="/static/styles.css">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f7f9f8">
+  <title>OM · தமிழ் நாள்காட்டி</title>
+  <link rel="stylesheet" href="/static/home.css">
+  <link rel="stylesheet" href="/static/integration.css">
+  <link rel="stylesheet" href="/static/reference-chat.css">
   <script src="/static/chat.js" defer></script>
   <script src="/static/account.js" defer></script>
+  <script src="/static/home.js" defer></script>
+  <script src="/static/integration.js" defer></script>
 </head>
 <body>
-  <main>
-    <header><div class="mark" aria-hidden="true">ஓம்</div><div><p class="eyebrow">OM TAMIL CALENDAR</p><h1>உங்கள் நாளை அறிந்துகொள்ளுங்கள்</h1><p class="sub">Ask about your day in Tamil, Tanglish or English.</p></div></header>
-    <section class="chat" aria-label="Calendar chat">
-      <div class="account-bar"><span id="identity-status">Calendar access</span><button id="login" type="button" hidden>Sign in</button><button id="logout" type="button" hidden>Sign out</button></div>
-      <div class="toolbar"><span class="badge">2025 – 2027</span><label for="language">Answer language / பதில் மொழி</label><select id="language"><option value="auto">Auto · தானாக</option><option value="ta">தமிழ்</option><option value="tanglish">Tanglish</option><option value="en">English</option></select></div>
-      <div id="messages" role="log" aria-live="polite" aria-relevant="additions"><article class="assistant"><p>வணக்கம்! இன்று என்ன தெரிந்துகொள்ள விரும்புகிறீர்கள்?</p><p>Choose a suggestion or type a question with a date.</p></article></div>
-      <div class="suggestions" aria-label="Example questions"><button type="button" data-query="இன்று என்ன திதி?">இன்றைய திதி</button><button type="button" data-query="Inniku nalla neram enna?">Nalla neram</button><button type="button" data-query="What festival is tomorrow?">Tomorrow’s festivals</button></div>
-      <form id="chat-form"><label class="sr-only" for="message">Your question / உங்கள் கேள்வி</label><textarea id="message" maxlength="1000" rows="2" required placeholder="இன்று என்ன நட்சத்திரம்? · Inniku enna thithi?"></textarea><button id="send" type="submit">Ask <span aria-hidden="true">↗</span></button></form>
-      <p id="request-status" role="status"></p>
+<main>
+  <section id="home-screen">
+    <header class="site-header">
+      <div class="brand"><span class="brand-symbol" aria-hidden="true">ஓம்</span><div><span class="brand-name">OM</span><small>உங்கள் தமிழ் நாள்காட்டி</small></div></div>
+      <button id="open-chat" class="text-button" type="button">கேள்வி கேளுங்கள் ↗</button>
+    </header>
+    <div class="hero">
+      <div><p class="eyebrow" lang="en">A little clarity, every day</p><h1>உங்கள் நாளை<br><em>அறிந்துகொள்ளுங்கள்.</em></h1><p class="intro">நல்ல நேரம் முதல் நாளின் சிறப்புகள் வரை — ஒரே இடத்தில்.</p></div>
+      <section class="date-card" aria-label="இன்றைய தேதி"><p class="eyebrow">இன்றைய நாள்காட்டி</p><h2 id="tamil-date">இன்றைய தகவல்கள்…</h2><p id="today-date"></p></section>
+    </div>
+    <section class="featured-section" aria-labelledby="featured-title">
+      <div class="section-head"><div><h2 id="featured-title">ஒரு கேள்வியில் தொடங்குங்கள்</h2><p lang="en">A moment for your day</p></div><span class="section-index" lang="en">EXPLORE YOUR DAY ↗</span></div>
+      <div id="featured-cards" role="region" tabindex="0" aria-label="இன்றைய கேள்விகள் — பக்கவாட்டில் நகர்த்தலாம்"></div>
     </section>
-    <details id="knowledge-panel" class="knowledge-panel">
-      <summary>Knowledge sources / தகவல் மூலங்கள்</summary>
-      <p>Private sources require sign-in. Answers quote authorized evidence and preserve its original language.</p>
-      <p id="document-status" role="status"></p>
-      <ul id="document-list"></ul>
-      <form id="document-form" hidden>
-        <label>Document title<input id="document-title" maxlength="300" required></label>
-        <label>PDF or article<input id="document-file" type="file" accept=".pdf,.txt,.html" required></label>
-        <label>Source reference<input id="document-source" maxlength="1000"></label>
-        <label><input id="document-share" type="checkbox"> Share with User role in my organization</label>
-        <button type="submit">Upload source</button>
-      </form>
+    <section aria-labelledby="questions-title">
+      <div class="section-head"><div><h2 id="questions-title">இன்று என்ன தெரிந்துகொள்ளலாம்?</h2><p lang="en">Thoughtful questions. Calendar-backed answers.</p></div></div>
+      <p id="home-status" role="status" aria-live="polite">இன்றைய தகவல்களை ஏற்றுகிறோம்…</p>
+      <button id="home-retry" class="text-button" type="button" hidden>மீண்டும் முயலுங்கள்</button>
+      <div id="question-grid"></div>
+    </section>
+    <div id="assistant-zone"><button id="scroll-top" type="button" aria-label="மேலே செல்லுங்கள்">↑</button>
+      <aside id="assistant-dock" aria-label="நாள்காட்டி உதவியாளர்">
+        <div id="glass-suggestions"></div>
+        <button id="floating-assistant" type="button" aria-label="தமிழ் நாள்காட்டி உதவியாளரைத் திறக்கவும்">
+          <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="9" width="22" height="18" rx="8"/><path d="M16 9V4m-3 0h6M1 16h4m22 0h4M11 22c3 2 7 2 10 0"/><circle cx="11" cy="16" r="1"/><circle cx="21" cy="16" r="1"/></svg>
+        </button>
+      </aside>
+    </div>
+    <footer><span>மூல நாள்காட்டிப் பதிவுகளின் அடிப்படையில்.</span><span lang="en">MADE FOR YOUR EVERYDAY</span></footer>
+  </section>
+  <section id="chat-screen" hidden aria-labelledby="chat-title">
+    <header class="chat-header"><button id="back-home" class="text-button" type="button" aria-label="முகப்புக்குத் திரும்புங்கள்">←</button><span class="chat-bot-mark" aria-hidden="true">♙</span><h1 id="chat-title" tabindex="-1">தமிழ் காலண்டர் உதவியாளர்</h1><button class="chat-options" type="button" aria-label="உரையாடல் விருப்பங்கள்" aria-expanded="false" aria-controls="chat-options-panel">⋮</button></header>
+    <details id="chat-options-panel"><summary>உரையாடல் அமைப்புகள்</summary><p>பதில் மொழி மற்றும் கணக்கு வசதிகள் கீழே உள்ளன.</p></details>
+    <section class="chat" aria-label="நாள்காட்டி உரையாடல்">
+      <div class="account-bar"><span id="identity-status">நாள்காட்டி அணுகல்</span><button id="login" type="button" hidden>உள்நுழைக</button><button id="logout" type="button" hidden>வெளியேறுக</button></div>
+      <div class="toolbar"><span>OM</span><label for="language">பதில் மொழி</label><select id="language"><option value="ta">தமிழ்</option><option value="auto">Auto</option><option value="tanglish">Tanglish</option><option value="en">English</option></select></div>
+      <div id="messages" role="log" aria-live="polite" aria-relevant="additions"></div>
+      <section class="followup-panel" hidden><h2>✦ மேலும் கேள்விகள்</h2><div id="followup-suggestions"></div></section>
+      <form id="chat-form"><label class="sr-only" for="message">உங்கள் கேள்வி</label><textarea id="message" maxlength="1000" rows="1" required placeholder="உங்கள் கேள்வியை இங்கே எழுதுங்கள்…"></textarea><button id="send" type="submit" aria-label="கேள்வியை அனுப்புங்கள்">➤</button></form>
+      <p id="request-status" role="status"></p>
+      <button id="chat-retry" class="text-button" type="button" hidden>மீண்டும் முயலுங்கள்</button>
+    </section>
+    <details id="knowledge-panel" class="knowledge-panel"><summary>தகவல் மூலங்கள்</summary>
+      <p id="document-status" role="status"></p><ul id="document-list"></ul>
+      <form id="document-form" hidden><label>தலைப்பு<input id="document-title" maxlength="300" required></label><label>PDF அல்லது கட்டுரை<input id="document-file" type="file" accept=".pdf,.txt,.html" required></label><label>மூலக் குறிப்பு<input id="document-source" maxlength="1000"></label><label><input id="document-share" type="checkbox"> நிறுவனத்தில் பகிர்க</label><button type="submit">பதிவேற்றுக</button></form>
     </details>
-    <footer>Calendar answers use the imported records. Unverified translations stay in their original form.<br>நாள்காட்டித் தரவின் அடிப்படையில் பதில்கள் வழங்கப்படுகின்றன.</footer>
-  </main>
+    <div class="chat-landscape" aria-hidden="true"><svg viewBox="0 0 850 190" preserveAspectRatio="none"><defs><linearGradient id="om-hill" x2="0" y2="1"><stop stop-color="#d86257"/><stop offset="1" stop-color="#fbe3df"/></linearGradient><radialGradient id="om-sunset"><stop stop-color="#fff8bb"/><stop offset="1" stop-color="#fff9e300"/></radialGradient></defs><ellipse cx="600" cy="86" rx="210" ry="85" fill="url(#om-sunset)"/><path d="M0 82Q140 15 320 109T650 76T850 82V190H0" fill="#f2b2a7" opacity=".65"/><path d="M0 110Q130 45 325 132T660 110T850 70V190H0" fill="url(#om-hill)"/><path d="M675 115v-21h8V80h8V65h5V52h5V65h5V80h8v14h8v21m45-10V75h9V62h7V46h5V34h4V46h5V62h6v13h9v30" fill="#b64a40" opacity=".7"/><path d="M809 92l-7-57m0 2q-25-18-32 0 16-5 31 2-4-29 10-31-7 13-7 29 22-23 32-9-14 0-29 12 28-4 30 11-15-9-31-9" stroke="#b64a40" stroke-width="4" fill="#b64a40" opacity=".65"/></svg></div>
+  </section>
+</main>
 </body>
 </html>

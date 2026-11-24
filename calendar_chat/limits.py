@@ -27,7 +27,7 @@ class ChatLimits:
                     await self.redis.aclose()
                 await send(message)
             return await self.app(scope,receive,lifespan_send)
-        if scope['type']!='http' or not (scope['path']=='/api/chat' or scope['path'].startswith('/api/documents')):
+        if scope['type']!='http' or not (scope['path'] in ('/api/chat','/api/home','/api/events') or scope['path'].startswith('/api/documents')):
             return await self.app(scope,receive,send)
         if self.requests:
             key=(scope.get('client') or ('unknown',0))[0]
@@ -50,7 +50,7 @@ class ChatLimits:
             if not allowed:
                 return await JSONResponse({'detail':'Request rate limit exceeded','code':'RATE_LIMITED'},
                     status_code=429,headers={'Retry-After':str(wait)})(scope,receive,send)
-        if scope['path']=='/api/chat':
+        if scope['path'] in ('/api/chat','/api/events'):
             return await self.read_body(scope,receive,send)
         return await self.app(scope,receive,send)
 

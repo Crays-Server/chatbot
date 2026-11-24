@@ -27,6 +27,7 @@ from .security import Authenticator, Identity, identity, browser_auth_config
 from .ai.orchestrator import Orchestrator
 from .rag.api import router as document_router
 from .operations import validate_deployment, configure_logging, Metrics, Observability, readiness
+from .product_metrics import ProductMetrics, ProductEvent
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 STATIC = Path(__file__).parent/'static'
@@ -115,6 +116,7 @@ def create_app(engine=None, clock: Callable[[],date] = local_today, rate_limit_r
 
     app = FastAPI(title='Om Tamil Calendar',version='1.0.0',lifespan=lifespan,default_response_class=UTF8JSONResponse)
     app.state.metrics = Metrics()
+    app.state.product_metrics=ProductMetrics()
 
     app.add_middleware(ChatLimits,requests=int(os.environ.get('CHAT_RATE_LIMIT','120')) if rate_limit_requests is None else rate_limit_requests)
     if os.environ.get('ALLOWED_HOSTS'):
@@ -130,6 +132,18 @@ def create_app(engine=None, clock: Callable[[],date] = local_today, rate_limit_r
     @app.get('/api/auth/config')
     def auth_config():
         return app.state.browser_auth
+
+    @app.get('/api/home')
+    def calendar_home(user: Identity = Depends(identity)):
+        # No model invocation or session mutation for a read-only home presentation.
+        # All user questions still go through the unchanged /api/chat orchestrator.
+        from .home import home_payload
+        try:
+            return home_payload(app.state.chat)
+        except Exception as error:
+            LOG.error('calendar_home_failed type=%s',type(error).__name__)
+            return UTF8JSONResponse(status_code=503,content={'status':'unavailable',
+                'message':'நாள்காட்டித் தகவலைப் பெற முடியவில்லை. மீண்டும் முயலுங்கள்.'})
 
     @app.get('/healthz',include_in_schema=False)
     def health():
@@ -148,11 +162,24 @@ def create_app(engine=None, clock: Callable[[],date] = local_today, rate_limit_r
     @app.get('/api/admin/metrics')
     def metrics(user:Identity=Depends(identity)):
         user.require(['Admin'])
-        return {'scope':'current process and authorized tenant; resets on restart','requests':app.state.metrics.snapshot(user.tenant)}
+        return {'scope':'current process and authorized tenant; resets on restart','requests':app.state.metrics.snapshot(user.tenant),
+            'latency_buckets':app.state.metrics.histogram(user.tenant)}
 
     @app.get('/api/me')
     def me(user: Identity = Depends(identity)):
         return {'authenticated':bool(user.tenant),'subject':user.subject,'tenant':user.tenant,'roles':user.roles}
+
+    @app.post('/api/events',status_code=204)
+    def product_event(event: ProductEvent,user:Identity=Depends(identity)):
+        if os.environ.get('PRODUCT_ANALYTICS_ENABLED','false')=='true':
+            app.state.product_metrics.record(user.tenant,event)
+        return Response(status_code=204)
+
+    @app.get('/api/admin/product-metrics')
+    def product_metrics(user:Identity=Depends(identity)):
+        user.require(['Admin'])
+        return {'scope':'current process/current UTC day; opt-in event totals only; no distinct-user counts',
+            'events':app.state.product_metrics.snapshot(user.tenant)}
 
     @app.post('/api/auth/logout')
     def logout(response:Response):
